@@ -20,7 +20,7 @@ import {
   proximoIndiceFinal,
   temCenaFinal
 } from '../src/game/cenaFinal.js';
-import { CHAVE_FALANTE as CHAVE_FALANTE_LORE, LORE_POR_BIOMA } from '../src/game/lore.js';
+import { caminhoDaImagem, CHAVE_FALANTE as CHAVE_FALANTE_LORE, LORE_POR_BIOMA } from '../src/game/lore.js';
 
 /**
  * A cena final: o que sai da cave 60, antes da carta do fim.
@@ -141,7 +141,7 @@ test('toda expressão dos painéis existe em public/assets', async () => {
 
   for (const nome of nomes) {
     await assert.doesNotReject(
-      access(join(raiz, 'public', 'assets', `${nome}.png`)),
+      access(join(raiz, 'public', caminhoDaImagem(nome))),
       `a cena final pede a expressão "${nome}" e o arquivo não existe.`
     );
   }

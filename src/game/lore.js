@@ -29,7 +29,7 @@ import { getBiomeForCave } from './progression.js';
  *
  * ## A imagem é nome sem extensão
  *
- * `imagem: 'minerador_assustado'` vira `assets/minerador_assustado.png` na tela.
+ * `imagem: 'minerador_assustado'` vira `assets/minerador_assustado.webp` na tela.
  * Sem extensão de propósito: as texturas do Phaser usam o mesmo critério, e um
  * `.png` espalhado pelo catálogo é uma chance de trocar por `.jpg` sem o build
  * reclamar. O arquivo **existe** é checado por teste, contra o disco — foi assim que
@@ -204,43 +204,44 @@ export function imagensDaLore() {
 
 /** O caminho do arquivo de um painel, do jeito que a tela e o teste esperam. */
 export function caminhoDaImagem(nome) {
-  return `assets/${nome}.png`;
+  return `assets/${nome}.webp`;
 }
 
-/**
- * Começa a trazer as imagens de uma lore, uma vez por imagem.
- *
- * ## Por que isso não éLuxo
- *
- * As cinco expressões pesam 12 MB com o canal alfa, e cada painel é um arquivo
- * diferente. Sem pré-carregar, o primeiro painel apareceria rápido — é o que a
- * pessoa está olhando — e o segundo levaria um segundo e meio de imagem vazia no
- * meio de uma frase, que é o pior lugar possível para travar, porque a pessoa
- * está lendo.
- *
- * ## `criarImagem` entra como argumento
- *
- * Porque este arquivo é importado por teste em Node, onde `Image` não existe. Com
- * a fábrica injetada, o teste verifica quantas imagens foram pedidas e com que
- * `src`, sem navegador nenhum — e o `typeof Image` cobre o resto.
- *
- * ## Uma por imagem, e não uma por painel
- *
- * `assustado` volta em dois painéis. Pedir o mesmo arquivo duas vezes não faz
- * o navegador baixar duas vezes, mas cria dois objetos e deixa o código dizendo
- * que baixou. A lista sai sem repetido, e é a mesma função que alimenta o teste.
- */
-export function precarLore(biomeId, criarImagem) {
-  const cria = criarImagem ?? (typeof Image === 'undefined' ? null : () => new Image());
+// No máximo seis imagens decodificadas (cerca de 16 MiB em RGBA).
+// O roteiro mais longo usa cinco expressões distintas.
+const cache = new Map();
 
-  if (!cria) return [];
+export function prepararPaineis(paineis, criarImagem) {
+  if (!criarImagem && typeof Image === 'undefined') return [];
+  const nomes = new Set(paineis.map(painel => painel.imagem));
 
-  const nomes = new Set(paineisDoBioma(biomeId).map((painel) => painel.imagem));
+  return [...nomes].map((nome, indice) => {
+    const src = caminhoDaImagem(nome);
+    const existente = !criarImagem && cache.get(src);
+    if (existente) {
+      cache.delete(src);
+      cache.set(src, existente);
+      return existente;
+    }
 
-  return [...nomes].map((nome) => {
-    const imagem = cria();
-    imagem.src = caminhoDaImagem(nome);
+    const imagem = criarImagem ? criarImagem() : new Image();
+    if (!criarImagem) {
+      cache.set(src, imagem);
+      if (cache.size > 6) cache.delete(cache.keys().next().value);
+    }
 
+    const liberar = () => {
+      if (cache.get(src) === imagem) cache.delete(src);
+    };
+    imagem.onerror = liberar;
+    imagem.decoding = 'async';
+    imagem.fetchPriority = indice === 0 ? 'auto' : 'low';
+    imagem.src = src;
+    imagem.decode?.().catch(liberar);
     return imagem;
   });
+}
+
+export function precarLore(biomeId, criarImagem) {
+  return prepararPaineis(paineisDoBioma(biomeId), criarImagem);
 }

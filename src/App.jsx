@@ -104,11 +104,17 @@ import {
   caminhoDaImagem,
   paineisDoBioma,
   precarLore,
+  prepararPaineis,
   proximoIndice,
   deveAbrirLore
 } from './game/lore.js';
 import { getBackdropKey } from './game/backdrops.js';
 import './styles/app.css';
+
+function usarPainelOriginal(event) {
+  const img = event.currentTarget;
+  if (img.src.endsWith('.webp')) img.src = img.src.replace(/\.webp$/, '.png');
+}
 
 const firstBiome = getBiomeForCave(1);
 
@@ -608,6 +614,20 @@ export default function App() {
    */
   const [selectedCave, setSelectedCave] = useState(null);
   const [pendingBiomeState, setPendingBiomeState] = useState(null);
+
+  // Preparar enquanto o jogador ainda está no menu ou na cave anterior.
+  useEffect(() => {
+    if (showBiomeSelect) {
+      precarLore(selectedBiomeId);
+    } else if (entryPhase === ENTRY_PHASE.MENU) {
+      precarLore(firstBiome.id);
+    } else if (temCenaFinal(gameState.cave)) {
+      prepararPaineis(paineisDaCenaFinal(gameState.biomeId));
+    } else {
+      const seguinte = getBiomeForCave(gameState.cave + 1);
+      if (seguinte.startCave === gameState.cave + 1) precarLore(seguinte.id);
+    }
+  }, [entryPhase, showBiomeSelect, selectedBiomeId, gameState.cave, gameState.biomeId]);
 
   /**
    * Os jogos salvos, e o jogo em andamento.
@@ -1287,8 +1307,7 @@ export default function App() {
     // de jogo, e a resposta muda com o motivo da entrada — morrer no bioma não é
     // conhecê-lo de novo.
     if (deveAbrirLore(biomeId, stateRef.current?.cave ?? 1, pularLore)) {
-      // Antes de mostrar o primeiro painel. As expressões pesam 12 MB e cada painel
-      // é um arquivo: sem isto, o segundo painel travaria no meio da frase.
+      // Cobre entradas diretas e reutiliza a pré-carga do menu ou da cave anterior.
       precarLore(biomeId);
 
       setLoreBioma(biomeId);
@@ -3649,6 +3668,7 @@ export default function App() {
               <div className="lore-frame">
                 <img
                   className="lore-frame-img"
+                  onError={usarPainelOriginal}
                   src={`./${caminhoDaImagem(painelLore.imagem)}`}
                   alt=""
                 />
@@ -3937,7 +3957,8 @@ export default function App() {
               <div className="lore-frame">
                 <img
                   className="lore-frame-img"
-                  src={`./assets/${painelFim.imagem}.png`}
+                  onError={usarPainelOriginal}
+                  src={`./${caminhoDaImagem(painelFim.imagem)}`}
                   alt=""
                 />
 

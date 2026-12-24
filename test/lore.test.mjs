@@ -290,7 +290,7 @@ test('a pré-carga pede uma imagem por expressão, e não uma por painel', () =>
   assert.equal(distintos.size, 5, 'a Mina Solar mudou de expressões');
 
   for (const img of imagens) {
-    assert.match(img.src, /^assets\/minerador_[a-z]+\.png$/, `src inesperado: ${img.src}`);
+    assert.match(img.src, /^assets\/minerador_[a-z_]+\.webp$/, `src inesperado: ${img.src}`);
   }
 });
 
@@ -636,4 +636,27 @@ test('a fala cabe na tarja: nenhuma é longa demais para a parte amarela', () =>
       }
     }
   }
+});
+test('a pré-carga reutiliza a decodificação e permite repetir uma falha', async (t) => {
+  let chamadas = 0;
+  const anterior = globalThis.Image;
+  t.after(() => {
+    if (anterior === undefined) delete globalThis.Image;
+    else globalThis.Image = anterior;
+  });
+  globalThis.Image = class {
+    decode() {
+      chamadas++;
+      return chamadas === 1 ? Promise.reject(new Error('rede')) : Promise.resolve();
+    }
+  };
+  const primeira = precarLore('sunstone');
+  assert.equal(precarLore('sunstone')[0], primeira[0]);
+  assert.equal(chamadas, 5);
+  await Promise.resolve();
+  const segunda = precarLore('sunstone');
+  assert.notEqual(segunda[0], primeira[0]);
+  assert.equal(segunda[1], primeira[1]);
+  assert.equal(chamadas, 6);
+  segunda.forEach(img => img.onerror());
 });
