@@ -377,8 +377,8 @@ export default {
   'settings.pointerPercent': '{valor}%',
 
   // Expedition challenges
-  "challenge.bag": "背包：{n}/{max}。选择治疗、探测或安全路径。",
-  "challenge.bagFull": "背包已满。使用或出售物品来腾出空间。原有物品会保留。",
+  "challenge.bag": "背包：{n}/{max}",
+  "challenge.bagFull": "背包已满",
   "challenge.cannotPay": "资源不足，无法开采此可选障碍。它不会消耗你的最后一点生命。",
   "challenge.reinforced": "强化炸弹：造成{damage}点伤害。你可以绕过这块岩石。",
   "challenge.raider": "掠夺炸弹：1点伤害，并损失10%的金币（最多12枚）。",

@@ -378,8 +378,8 @@ export default {
   'settings.pointerPercent': '{valor}%',
 
   // Expedition challenges
-  "challenge.bag": "バッグ：{n}/{max}。回復・探知・安全な道から選ぼう。",
-  "challenge.bagFull": "バッグがいっぱいです。アイテムを使うか売って空きを作ってください。以前のアイテムは保持されます。",
+  "challenge.bag": "バッグ：{n}/{max}",
+  "challenge.bagFull": "バッグがいっぱいです",
   "challenge.cannotPay": "この任意の障害物に必要な資源が足りません。最後のライフは消費されません。",
   "challenge.reinforced": "強化爆弾：{damage}ダメージ。この岩は迂回できます。",
   "challenge.raider": "略奪爆弾：1ダメージとコインの10%（最大12枚）を失います。",

@@ -76,7 +76,6 @@ import {
   getObjectiveProgressList,
   melhoriasReiniciadas,
   recomecoAposMorte,
-  TOTAL_CAVES as TOTAL_CAVES_DO_JOGO,
   getTotalRelics,
   getUnlockedBiomes
 } from './game/progression.js';
@@ -252,19 +251,6 @@ const FINALE_TRECHOS = [
 
 const SETTINGS_STORAGE_KEY = 'coinsorbombs:settings:v1';
 const PROFILE_STORAGE_KEY = 'coinsorbombs:profile:v1';
-
-/**
- * Total de caves, derivado dos biomas.
- *
- * Estava escrito à mão no tagline do menu ("80 caves · 4 biomas"), e mentiu
- * assim que as faixas passaram de 20 para 10 caves. Agora vem da lista.
- *
- * Hoje morava aqui e foi para `progression.js`: o final do jogo precisa saber
- * qual é a última caverna das duas pontas — para mostrar a carta e para saber
- * que depois dela não existe outra — e um total que mora na tela não pode ser
- * testado sem a tela.
- */
-const TOTAL_CAVES = TOTAL_CAVES_DO_JOGO;
 
 /**
  * Configurações que o jogador escolhe.
@@ -3032,10 +3018,7 @@ export default function App() {
         {showExitDecision && showGameHud && !showLobby && (
           <div className="exit-decision-overlay" data-tela="saida">
             <div className="exit-decision-modal">
-              <div className="result-badge win">{t('exit.badge')}</div>
-
-              <h2>{t('exit.question')}</h2>
-              <p>{gameState.lastMessage}</p>
+              <h2>{t('exit.badge')}</h2>
 
               <div className="exit-decision-actions">
                 {/* Na última caverna não existe "próxima". Sem esta troca, o botão
@@ -3125,17 +3108,11 @@ export default function App() {
           <div className="lobby-overlay" data-tela="lobby">
             <div className="lobby-modal lobby-modal-modern">
               <div className={`result-hero ${isDeathLobby ? 'death' : 'win'}`}>
-                <div className={`result-badge ${isDeathLobby ? 'death' : 'win'}`}>
-                  {t(isDeathLobby ? 'lobby.defeatBadge' : 'lobby.victoryBadge')}
-                </div>
-
                 <h1>
                   {isDeathLobby
                     ? t('lobby.defeatTitle')
                     : t('lobby.clearTitle', { cave: getBiomeProgress(resolvedOutcomeCave).label })}
                 </h1>
-
-                <p className="result-hero-message">{gameState.lastMessage}</p>
 
                 <div className="hero-inline-summary">
                   <div className="hero-inline-item">
@@ -3188,20 +3165,6 @@ export default function App() {
                     <div className="section-title-wrap section-title-wrap-inline">
                       <div>
                         <h2>{t('lobby.chooseUpgrade')}</h2>
-
-                        {/* Só na virada de bioma. A frase precisa dizer POR QUE são
-                            4 opções e o que elas valem: sem ela o jogador vê um selo
-                            "FIXA" nos cartões e nenhuma explicação do que significa
-                            ficar com a melhoria até o fim do jogo. */}
-                        {rewardIsFixed ? (
-                          <p className="lobby-upgrade-sub is-fixed">
-                            {t('lobby.chooseUpgradeFixedSub', {
-                              biome: t(getBiomeForCave(resolvedOutcomeCave).nameKey)
-                            })}
-                          </p>
-                        ) : (
-                          <p className="lobby-upgrade-sub">{t('lobby.chooseUpgradeSub')}</p>
-                        )}
                       </div>
 
                       <button
@@ -3319,14 +3282,12 @@ export default function App() {
               <div className="utility-shop-modal-header">
                 <div>
                   <h2>{t('shop.title')}</h2>
-                  <p>{t('shop.subtitle')}</p>
-                  <p>{t('challenge.guide')}</p>
                   <p>
-            {t('challenge.bag', {
-              n: utilityCount(gameState.utilities),
-              max: capacidadeDeUtilitarios(nivelDe(gameState, 'capacidade'))
-            })}
-          </p>
+                    {t('challenge.bag', {
+                      n: utilityCount(gameState.utilities),
+                      max: capacidadeDeUtilitarios(nivelDe(gameState, 'capacidade'))
+                    })} · 🪙 {gameState.coins}
+                  </p>
                 </div>
 
                 <button
@@ -3399,8 +3360,6 @@ export default function App() {
                   {t('shop.relicBalance', { n: saldoReliquias })}
                 </span>
               </div>
-
-              <p className="shop-section-note">{t('shop.upgradesSubtitle')}</p>
 
               {/* Uma linha por melhoria, e não um cartão. Cinco cartões altos deixam
                   a seção mais longa que a tela, e o efeito de cada melhoria é uma
@@ -3488,8 +3447,6 @@ export default function App() {
                 {t('pause.title', { biome: t(activeBiome.nameKey), cave: activeProgress.label })}
               </h2>
 
-              <p className="pause-message">{t('pause.message')}</p>
-
               <div className="pause-actions">
                 <button className="menu-primary-btn compact" type="button" onClick={() => setShowPause(false)}>
                   {t('pause.continue')}
@@ -3507,13 +3464,6 @@ export default function App() {
                 </button>
               </div>
 
-              <span className="pause-hint">
-                <kbd>Esc</kbd> {t('pause.hint')}
-              </span>
-
-              {controleConectado && (
-                <span className="pause-hint pause-hint-controle">{t('pause.controllerHint')}</span>
-              )}
             </div>
           </div>
         )}
@@ -3532,11 +3482,6 @@ export default function App() {
                 <h1 className="menu-title">
                   Coins<span className="menu-title-or">or</span>Bombs
                 </h1>
-                <span className="menu-tagline">
-                  {t('menu.taglineCaves', { count: TOTAL_CAVES })} ·{' '}
-                  {t('menu.taglineBiomes', { count: BIOMES.length })} ·{' '}
-                  {t('menu.taglineTail')}
-                </span>
               </div>
 
               <nav className="menu-actions" aria-label={t('menu.mainAria')}>
@@ -3588,7 +3533,6 @@ export default function App() {
           <div className="menu-settings-backdrop" onClick={() => setShowLanguage(false)}>
             <div className="menu-settings-modal language-modal" data-tela="idioma" ref={languageModalRef} onClick={(event) => event.stopPropagation()}>
               <h2>{t('language.title')}</h2>
-              <p className="language-hint">{t('language.hint')}</p>
 
               <div className="language-list" role="radiogroup" aria-label={t('language.title')}>
                 {LOCALES.map((locale) => {
@@ -3713,7 +3657,6 @@ export default function App() {
               <div className="menu-info-head saves-head">
                 <div>
                   <h2>{t('saves.title')}</h2>
-                  <p className="saves-subtitle">{t('saves.subtitle')}</p>
                 </div>
               </div>
 
@@ -3721,7 +3664,6 @@ export default function App() {
                 {saves.length === 0 ? (
                   <div className="saves-empty">
                     <p className="saves-empty-title">{t('saves.empty')}</p>
-                    <p className="saves-empty-hint">{t('saves.emptyHint')}</p>
                   </div>
                 ) : (
                   saves.map((jogo) => {
@@ -4408,12 +4350,11 @@ export default function App() {
                   {currentObjectives.map((objective) => (
                     <div key={objective.id} className={`objective-card ${objective.completed ? 'completed' : ''}`}>
                       <div className="objective-card-head">
-                        <strong>{t(objective.labelKey)}</strong>
+                        <strong title={t(objective.descriptionKey)}>{t(objective.labelKey)}</strong>
                         <span>
                           {Math.min(objective.value, objective.target)}/{objective.target}
                         </span>
                       </div>
-                      <p>{t(objective.descriptionKey)}</p>
                       <div className="objective-progress-bar">
                         <span style={{ width: `${objective.progress * 100}%` }} />
                       </div>
@@ -4433,7 +4374,6 @@ export default function App() {
                     <div key={relic.id} className={`relic-card ${(gameState.collection?.[relic.id] ?? 0) > 0 ? 'owned' : ''}`}>
                       <span className="relic-icon">{relic.icon}</span>
                       <strong>{t(relic.nameKey)}</strong>
-                      <small>{t(relic.descriptionKey)}</small>
                       <span className="relic-count">x{gameState.collection?.[relic.id] ?? 0}</span>
                     </div>
                   ))}

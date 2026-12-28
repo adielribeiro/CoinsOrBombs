@@ -25,22 +25,22 @@ export default {
     one: '{count} bioma',
     other: '{count} biomas'
   },
-  'menu.enter': 'Entrar',
+  'menu.enter': 'Jogar',
   'menu.settings': 'Configurações',
-  'menu.info': 'Informações',
+  'menu.info': 'Progresso',
   'menu.mainAria': 'Menu principal',
 
   // --- jogos salvos --------------------------------------------------------
   // A tela que aparece ao clicar em "Entrar". Cada card é uma run inteira: a
   // caverna em que a pessoa parou, as moedas, as relíquias e a coleção ficam
   // gravadas separadas das outras, como um mundo do Minecraft.
-  'saves.title': 'Escolher um jogo',
+  'saves.title': 'Jogos salvos',
   'saves.subtitle': 'Cada jogo guarda sua caverna, moedas, relíquias e coleção.',
   'saves.newGame': 'Novo jogo',
   'saves.nameLabel': 'Nome do jogo',
   'saves.namePlaceholder': 'Meu jogo',
   'saves.create': 'Criar e jogar',
-  'saves.empty': 'Nenhum jogo ainda.',
+  'saves.empty': 'Nenhum jogo salvo',
   'saves.emptyHint': 'Dê um nome ao primeiro jogo para começar.',
   'saves.play': 'Jogar',
   'saves.rename': 'Renomear',
@@ -59,7 +59,7 @@ export default {
   'saves.testGame': 'Teste',
   'saves.blockedNeedsDev': 'Ligue o modo desenvolvedor para abrir um jogo de teste.',
   'saves.blockedNeedsStandard': 'Desligue o modo desenvolvedor para abrir um jogo de verdade.',
-  'saves.nameTaken': 'Já existe um jogo com esse nome. Pode usar assim mesmo.',
+  'saves.nameTaken': 'Nome repetido. Pode usar mesmo assim.',
   'saves.ariaList': 'Jogos salvos',
 
   // --- final ---------------------------------------------------------------
@@ -118,7 +118,7 @@ export default {
     'Não foi possível entrar em tela cheia. Use o botão de tela cheia no canto inferior.',
 
   // --- seleção de bioma ---------------------------------------------------
-  'biomeSelect.title.menu': 'Selecione um bioma',
+  'biomeSelect.title.menu': 'Biomas',
   'biomeSelect.title.next': 'Próximo bioma',
   'biomeSelect.devMode': 'Modo desenvolvedor',
   'biomeSelect.bestCave': 'Melhor cave {n}',
@@ -128,8 +128,8 @@ export default {
   'biomeSelect.status.available': 'Disponível',
   'biomeSelect.status.visited': 'Visitado',
   'biomeSelect.unlockAt': 'Cave {n}',
-  'biomeSelect.start': 'Começar neste bioma',
-  'biomeSelect.enter': 'Entrar no bioma',
+  'biomeSelect.start': 'Começar',
+  'biomeSelect.enter': 'Entrar',
   'biomeSelect.enterCave': 'Entrar na cave {n}',
 
   // --- configurações ------------------------------------------------------
@@ -142,7 +142,7 @@ export default {
   'settings.devNote': '{unlocked} de {total} biomas liberados',
 
   // --- informações --------------------------------------------------------
-  'info.title': 'Informações da Progressão',
+  'info.title': 'Progresso',
   'info.biomesUnlocked': 'Biomas desbloqueados',
   'info.devModeBestCave': 'Modo desenvolvedor · melhor cave {n}',
   'info.currentBiome': 'Bioma atual',
@@ -154,50 +154,50 @@ export default {
   // --- lobby --------------------------------------------------------------
   'lobby.defeatBadge': 'DERROTA',
   'lobby.victoryBadge': 'VITÓRIA',
-  'lobby.defeatTitle': 'Você foi derrotado',
+  'lobby.defeatTitle': 'Sem vida',
   'lobby.clearTitle': 'Cave {cave} concluída',
   'lobby.coins': 'Moedas',
   'lobby.life': 'Vida',
   'lobby.pickaxe': 'Picareta',
   'lobby.next': 'Próxima',
-  'lobby.chooseUpgrade': 'Escolha sua melhoria',
+  'lobby.chooseUpgrade': 'Escolha uma melhoria',
   'lobby.chooseUpgradeSub': 'Escolha 1 melhoria para a próxima cave.',
   'lobby.chooseUpgradeFixedSub': 'Parabéns, você finalizou o bioma "{biome}". Como prêmio, escolha uma melhoria para te acompanhar até o fim do jogo.',
   'lobby.reroll': 'Trocar · {n}',
   'lobby.rerollMissing': 'Faltam {n}',
-  'lobby.noUpgradesLeft': 'Todas as trilhas de melhoria já chegaram ao máximo nesta run.',
+  'lobby.noUpgradesLeft': 'Tudo no máximo',
   'lobby.nextCave': 'Próxima cave',
-  'lobby.utilityShop': 'Melhorias / Utilitários',
+  'lobby.utilityShop': 'Loja',
   'lobby.retry': 'Tentar novamente',
   'lobby.mainMenu': 'Menu principal',
 
   // --- loja de utilitários ------------------------------------------------
-  'shop.title': 'Melhorias / Utilitários',
+  'shop.title': 'Loja',
   'shop.sectionUtilities': 'Utilitários',
-  'shop.sectionUpgrades': 'Melhorias',
+  'shop.sectionUpgrades': 'Melhorias permanentes',
   'shop.upgradesSubtitle': 'Melhorias permanentes, pagas com relíquias.',
   'shop.relicBalance': 'Relíquias: {n}',
   'shop.buyNext': 'Melhorar por {n}',
   'shop.notEnoughRelics': 'Relíquias insuficientes',
   'shop.maxLevel': 'Nível máximo',
   'shop.level': 'Nível: {atual}/{max}',
-  'shop.upgrade.health.name': 'Melhorar Vida',
+  'shop.upgrade.health.name': 'Vida',
 
-  'shop.upgrade.capacidade.benefit': '+1 de espaço na mochila por nível',
+  'shop.upgrade.capacidade.benefit': '+1 espaço',
 
-  'shop.upgrade.capacidade.name': 'Melhorar Mochila',
-  'shop.upgrade.health.benefit': '+1 de vida máxima por nível',
-  'shop.upgrade.pickaxe.name': 'Melhorar Picareta',
-  'shop.upgrade.pickaxe.benefit': '+1 de nível de picareta por nível',
-  'shop.upgrade.lifePotion.name': 'Melhorar Poção de Vida',
-  'shop.upgrade.lifePotion.benefit': '+1 de vida recuperada por poção',
-  'shop.upgrade.revealBomb.name': 'Melhorar Poção Dedo Duro',
-  'shop.upgrade.revealBomb.benefit': '+1 bomba revelada por poção',
-  'shop.upgrade.safePath.name': 'Melhorar Poção Caminho Seguro',
-  'shop.upgrade.safePath.b3': 'Além disso, indica um desvio curto até uma relíquia e de volta.',
-  'shop.upgrade.safePath.b2': 'Além dos perigos, destaca as relíquias perto da rota.',
-  'shop.upgrade.safePath.b1': 'Destaca os perigos ao lado da rota segura.',
-  'shop.upgradeNext': 'Próximo nível: {benefit}',
+  'shop.upgrade.capacidade.name': 'Mochila',
+  'shop.upgrade.health.benefit': '+1 de vida máxima',
+  'shop.upgrade.pickaxe.name': 'Picareta',
+  'shop.upgrade.pickaxe.benefit': '−1 golpe por rocha',
+  'shop.upgrade.lifePotion.name': 'Poção de Vida',
+  'shop.upgrade.lifePotion.benefit': '+1 de cura',
+  'shop.upgrade.revealBomb.name': 'Poção Dedo-Duro',
+  'shop.upgrade.revealBomb.benefit': '+1 bomba revelada',
+  'shop.upgrade.safePath.name': 'Caminho Seguro',
+  'shop.upgrade.safePath.b3': 'Traça um desvio até a relíquia',
+  'shop.upgrade.safePath.b2': 'Mostra relíquias próximas',
+  'shop.upgrade.safePath.b1': 'Mostra perigos na rota',
+  'shop.upgradeNext': '{benefit}',
   'shop.subtitle': 'Utilitários por moedas, melhorias permanentes por relíquias.',
   'shop.inBag': 'Na mochila: {n}',
   'shop.buy': 'Comprar · {n}',
@@ -210,7 +210,7 @@ export default {
   'pause.title': '{biome} · {cave}',
   'pause.message': 'Cave congelada.',
   'pause.continue': 'Continuar',
-  'pause.toMenu': 'Ir para o menu',
+  'pause.toMenu': 'Menu principal',
   'pause.hint': 'Esc continua',
   'pause.controllerHint': 'Direcional move · A confirma · B volta · Start pausa',
   'hud.controller': '{name} conectado',
@@ -221,7 +221,7 @@ export default {
   'exit.badge': 'SAÍDA ENCONTRADA',
   'exit.question': 'O que deseja fazer?',
   'exit.nextCave': 'Próxima cave',
-  'exit.keepExploring': 'Continuar na cave atual',
+  'exit.keepExploring': 'Continuar explorando',
   // Na última caverna não existe "próxima": o botão que ofereceria seguir em
   // frente vira o botão que abre o final.
   'exit.finale': 'Ver o final',
@@ -239,19 +239,19 @@ export default {
 
   // --- conteúdo: utilitários ---------------------------------------------
   'utility.lifePotion.name': 'Poção de Vida',
-  'utility.lifePotion.description': 'Recupera 1 ponto de vida durante a run.',
+  'utility.lifePotion.description': 'Recupera vida',
   'utility.revealBomb.name': 'Poção Dedo-Duro',
-  'utility.revealBomb.description': 'Revela uma bomba escondida no mapa atual.',
+  'utility.revealBomb.description': 'Revela bombas',
   'utility.safePath.name': 'Poção Caminho Seguro',
-  'utility.safePath.description': 'Mostra a rota segura até a saída da cave atual.',
+  'utility.safePath.description': 'Mostra o caminho até a saída',
 
   // --- conteúdo: melhorias ------------------------------------------------
   'reward.pickaxe.name': 'Picareta {tier}',
-  'reward.pickaxe.first': '+1 nível de picareta: rochas quebram com 1 clique a menos.',
-  'reward.pickaxe.next': '+1 nível de picareta. Requer Picareta {tier}.',
-  'reward.fixed': 'Fixa',
+  'reward.pickaxe.first': '−1 golpe por rocha',
+  'reward.pickaxe.next': '−1 golpe em relação à Picareta {tier}',
+  'reward.fixed': 'Permanente',
   'reward.vitality.name': 'Vitalidade {tier}',
-  'reward.vitality.description': '+1 vida máxima. Próxima cave começa com vida cheia.',
+  'reward.vitality.description': '+1 de vida máxima e cura total',
   'reward.coins.name': 'Moedas {tier}',
   'reward.coins.description': {
     one: '{chance}% de chance de coletar +{count} moeda.',
@@ -263,11 +263,9 @@ export default {
     other: '{chance}% de chance de quebrar +{count} rochas.'
   },
   'reward.utility.name': 'Utilitário {tier}',
-  'reward.utility.description':
-    '{chance}% de chance de coletar 1 utilitário aleatório ao quebrar uma rocha.',
+  'reward.utility.description': '{chance}% de chance de ganhar um item',
   'reward.bomb.name': 'Bombas {tier}',
-  'reward.bomb.description':
-    '{chance}% de chance de revelar 1 bomba aleatória ao quebrar uma rocha — cada revelação custa {cost} moedas.',
+  'reward.bomb.description': '{chance}% de revelar uma bomba por {cost} moedas',
 
   // --- conteúdo: biomas ---------------------------------------------------
   'biome.sunstone.name': 'Mina Solar',
@@ -298,13 +296,13 @@ export default {
   'relic.prism_core.description': 'Coração da Câmara de Cristal.',
 
   // --- conteúdo: objetivos ------------------------------------------------
-  'objective.rocks.label': 'Britador',
+  'objective.rocks.label': 'Rochas quebradas',
   'objective.rocks.description': 'Quebre 40 rochas no total.',
-  'objective.coins.label': 'Garimpeiro',
+  'objective.coins.label': 'Moedas coletadas',
   'objective.coins.description': 'Colete 80 moedas no total.',
-  'objective.caves.label': 'Explorador',
+  'objective.caves.label': 'Caves concluídas',
   'objective.caves.description': 'Conclua 8 caves.',
-  'objective.relics.label': 'Curador',
+  'objective.relics.label': 'Relíquias encontradas',
   'objective.relics.description': 'Encontre 4 relíquias.',
 
   // --- mensagens de partida ----------------------------------------------
@@ -410,8 +408,8 @@ export default {
   'settings.pointerPercent': '{valor}%',
 
   // Expedition challenges
-  "challenge.bag": "Mochila: {n}/{max}. Escolha entre cura, detecção e caminho seguro.",
-  "challenge.bagFull": "Mochila cheia. Use ou venda itens para abrir espaço. Itens antigos são preservados.",
+  "challenge.bag": "Mochila: {n}/{max}",
+  "challenge.bagFull": "Mochila cheia",
   "challenge.cannotPay": "Recursos insuficientes para este obstáculo opcional. Ele nunca consome sua última vida.",
   "challenge.reinforced": "Bomba reforçada: causa {damage} de dano. Você pode contornar esta rocha.",
   "challenge.raider": "Bomba saqueadora: 1 de dano e perda de 10% das moedas (máximo 12).",

@@ -380,8 +380,8 @@ export default {
   'settings.pointerPercent': '{valor}%',
 
   // Expedition challenges
-  "challenge.bag": "Sac : {n}/{max}. Choisissez soins, détection ou chemin sûr.",
-  "challenge.bagFull": "Sac plein. Utilisez ou vendez des objets. Les anciens objets sont conservés.",
+  "challenge.bag": "Sac : {n}/{max}",
+  "challenge.bagFull": "Sac plein",
   "challenge.cannotPay": "Ressources insuffisantes pour cet obstacle facultatif. Il ne consomme jamais votre dernier point de vie.",
   "challenge.reinforced": "Bombe renforcée : {damage} dégâts. Vous pouvez contourner ce rocher.",
   "challenge.raider": "Bombe pillarde : 1 dégât et perte de 10 % des pièces (12 maximum).",

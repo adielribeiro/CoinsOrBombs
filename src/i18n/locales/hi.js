@@ -388,8 +388,8 @@ export default {
   'settings.pointerPercent': '{valor}%',
 
   // Expedition challenges
-  "challenge.bag": "बैग: {n}/{max}। उपचार, खोज या सुरक्षित रास्ता चुनें।",
-  "challenge.bagFull": "बैग भरा है। जगह बनाने के लिए वस्तुएँ इस्तेमाल करें या बेचें। पुरानी वस्तुएँ बनी रहेंगी।",
+  "challenge.bag": "बैग: {n}/{max}",
+  "challenge.bagFull": "बैग भरा है",
   "challenge.cannotPay": "इस वैकल्पिक बाधा के लिए संसाधन पर्याप्त नहीं हैं। इससे आपका अंतिम जीवन अंक कभी खर्च नहीं होता।",
   "challenge.reinforced": "मज़बूत बम: {damage} नुकसान। आप इस चट्टान से बचकर जा सकते हैं।",
   "challenge.raider": "लुटेरा बम: 1 नुकसान और 10% सिक्कों की हानि (अधिकतम 12)।",

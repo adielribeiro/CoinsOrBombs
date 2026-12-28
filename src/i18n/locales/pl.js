@@ -397,8 +397,8 @@ export default {
   'settings.pointerPercent': '{valor}%',
 
   // Expedition challenges
-  "challenge.bag": "Plecak: {n}/{max}. Wybierz leczenie, wykrywanie lub bezpieczną drogę.",
-  "challenge.bagFull": "Plecak pełny. Użyj lub sprzedaj przedmioty. Wcześniejsze przedmioty pozostają.",
+  "challenge.bag": "Plecak: {n}/{max}",
+  "challenge.bagFull": "Plecak pełny",
   "challenge.cannotPay": "Za mało zasobów na tę opcjonalną przeszkodę. Nigdy nie zużywa ostatniego punktu życia.",
   "challenge.reinforced": "Wzmocniona bomba: zadaje {damage} obrażeń. Możesz ominąć tę skałę.",
   "challenge.raider": "Bomba rabunkowa: 1 obrażenie i utrata 10% monet (maksymalnie 12).",

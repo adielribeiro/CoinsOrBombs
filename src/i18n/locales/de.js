@@ -379,8 +379,8 @@ export default {
   'settings.pointerPercent': '{valor}%',
 
   // Expedition challenges
-  "challenge.bag": "Rucksack: {n}/{max}. Wähle Heilung, Ortung oder einen sicheren Weg.",
-  "challenge.bagFull": "Rucksack voll. Benutze oder verkaufe Gegenstände. Vorhandene Gegenstände bleiben erhalten.",
+  "challenge.bag": "Rucksack: {n}/{max}",
+  "challenge.bagFull": "Rucksack voll",
   "challenge.cannotPay": "Nicht genug Ressourcen für dieses optionale Hindernis. Es verbraucht nie deinen letzten Lebenspunkt.",
   "challenge.reinforced": "Verstärkte Bombe: {damage} Schaden. Du kannst diesen Felsen umgehen.",
   "challenge.raider": "Plünderbombe: 1 Schaden und Verlust von 10 % der Münzen (höchstens 12).",

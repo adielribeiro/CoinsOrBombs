@@ -379,8 +379,8 @@ export default {
   'settings.pointerPercent': '{valor}%',
 
   // Expedition challenges
-  "challenge.bag": "Zaino: {n}/{max}. Scegli cure, rilevamento o percorso sicuro.",
-  "challenge.bagFull": "Zaino pieno. Usa o vendi oggetti. Gli oggetti precedenti vengono conservati.",
+  "challenge.bag": "Zaino: {n}/{max}",
+  "challenge.bagFull": "Zaino pieno",
   "challenge.cannotPay": "Risorse insufficienti per questo ostacolo facoltativo. Non consuma mai il tuo ultimo punto vita.",
   "challenge.reinforced": "Bomba rinforzata: infligge {damage} danni. Puoi aggirare questa roccia.",
   "challenge.raider": "Bomba predona: 1 danno e perdita del 10% delle monete (massimo 12).",

@@ -380,8 +380,8 @@ export default {
   'settings.pointerPercent': '{valor}%',
 
   // Expedition challenges
-  "challenge.bag": "Mochila: {n}/{max}. Elige curación, detección o camino seguro.",
-  "challenge.bagFull": "Mochila llena. Usa o vende objetos para hacer espacio. Conservas los objetos anteriores.",
+  "challenge.bag": "Mochila: {n}/{max}",
+  "challenge.bagFull": "Mochila llena",
   "challenge.cannotPay": "No tienes recursos suficientes para este obstáculo opcional. Nunca consume tu último punto de vida.",
   "challenge.reinforced": "Bomba reforzada: causa {damage} de daño. Puedes rodear esta roca.",
   "challenge.raider": "Bomba saqueadora: 1 de daño y pérdida del 10% de monedas (máximo 12).",

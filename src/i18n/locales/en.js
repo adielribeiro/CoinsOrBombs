@@ -375,8 +375,8 @@ export default {
   'settings.pointerPercent': '{valor}%',
 
   // Expedition challenges
-  "challenge.bag": "Backpack: {n}/{max}. Choose healing, detection or a safe path.",
-  "challenge.bagFull": "Backpack full. Use or sell items to make room. Existing items are kept.",
+  "challenge.bag": "Backpack: {n}/{max}",
+  "challenge.bagFull": "Backpack full",
   "challenge.cannotPay": "Not enough resources for this optional obstacle. It never consumes your last health point.",
   "challenge.reinforced": "Reinforced bomb: deals {damage} damage. You can go around this rock.",
   "challenge.raider": "Raider bomb: 1 damage and 10% of your coins lost (up to 12).",
