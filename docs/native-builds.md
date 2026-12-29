@@ -29,7 +29,7 @@ testes em PC/Steam Deck. Não é um instalador assinado.
 ## Android
 
 Requisitos: Node.js 24+, Java 21, Android Studio/SDK compatível com a versão
-de Capacitor instalada (SDK 37 para a configuração atual), Gradle via wrapper.
+de Capacitor instalada (SDK 36 para a configuração atual (Capacitor 8.7.2)), Gradle via wrapper.
 
 ```sh
 npm ci
