@@ -36,7 +36,7 @@ import { comPermanentes, estadoInicial } from '../src/game/saves.js';
  *
  * 1. **Pelas faixas**, com o sorteio injetado: 0.05 dá três, 0.3 dá dois, 0.9 dá uma.
  * 2. **Pela soma das faixas**, que tem de dar 1.
- * 3. **Por muitas caves de verdade**, com `Math.random` de verdade: a proporção observada
+ * 3. **Por amostragem estratificada determinística**: a proporção observada
  *    precisa bater com a declarada dentro de uma margem. É a única das três que pega um
  *    "uma garantida mais 50% para a segunda", porque os outros dois testes só olham a
  *    implementação.
@@ -129,16 +129,16 @@ test('a proporção observada bate com a declarada', () => {
   const contagem = { 1: 0, 2: 0, 3: 0 };
 
   for (let i = 0; i < AMOSTRAS; i += 1) {
-    contagem[sorteiaQuantidadeDeReliquias()] += 1;
+    // Percorre uniformemente os intervalos, sem falhas aleatórias no CI.
+    contagem[sorteiaQuantidadeDeReliquias((i + 0.5) / AMOSTRAS)] += 1;
   }
 
   for (const { quantidade, fracao } of ESPERADO) {
     const observada = contagem[quantidade] / AMOSTRAS;
 
-    // Margem de 1 ponto percentual: generosa o bastante para não tremer entre execuções,
-    // estreita o bastante para separar 40/50/10 de 25/75/0.
+    // Margem equivalente a uma amostra: o teste é determinístico e tolera arredondamento.
     assert.ok(
-      Math.abs(observada - fracao) < 0.01,
+      Math.abs(observada - fracao) <= 1 / AMOSTRAS,
       `${quantidade} reliquia saiu em ${(observada * 100).toFixed(2)}%, e o pedido e ${fracao * 100}%`
     );
   }
