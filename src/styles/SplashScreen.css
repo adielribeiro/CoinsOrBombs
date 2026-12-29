@@ -1,0 +1,59 @@
+.splashScreen {
+  position:fixed; inset:0; z-index:9999; width:100%; height:100%;
+  border:0; padding:0; overflow:hidden; cursor:pointer;
+  display:grid; place-items:center; isolation:isolate;
+  color:#edf5ff;
+  background:radial-gradient(ellipse at 50% 46%,#172437 0%,#080e19 46%,#010206 88%);
+}
+.splashScreen:focus-visible {outline:2px solid #bfd8fa;outline-offset:-5px}
+.splashScreen strong {font:700 clamp(30px,8vw,80px) Georgia,serif}
+.studioMark {
+  position:absolute; top:46%; left:50%; translate:-50% -45%;
+  width:min(99vw,119svh,1060px); aspect-ratio:1;
+  mix-blend-mode:screen;
+  mask-image:radial-gradient(ellipse 50% 46% at 50% 45%,black 55%,transparent 100%);
+  user-select:none;
+}
+.studioMark img {display:block;width:100%;filter:contrast(1.12)}
+.studioMark::after {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(112deg,transparent 40%,#bfddff40 48%,#fff9 50%,transparent 56%) 105% 0 / 320% 100%;
+  mask-image:radial-gradient(ellipse 48% 10% at 50% 45%,black 45%,transparent);
+  mix-blend-mode:overlay; opacity:0;
+}
+.studioMark i {
+  position:absolute; top:35%; left:25%; width:50%; height:20%;
+  background:radial-gradient(ellipse,#cee6ff55,transparent 70%);
+  transform:translateY(-40%);
+}
+.studioHint {
+  position:absolute; bottom:max(7%,env(safe-area-inset-bottom));
+  color:#c4cede; font:500 clamp(12px,1.4vw,15px) system-ui;
+  letter-spacing:.08em; display:flex; align-items:center; gap:14px;
+}
+.studioHint::before,.studioHint::after {
+  content:"";width:min(12vw,72px);height:1px;
+  background:linear-gradient(90deg,transparent,#b5d2f5);
+}
+.studioHint::after {transform:rotate(180deg)}
+.splashScreen:hover .studioHint {color:white}
+@media (prefers-reduced-motion:no-preference) {
+  .splashScreen.ready .studioMark {animation:studioReveal var(--studio-duration) ease-out both}
+  .splashScreen.ready .studioMark::after {animation:studioShine 1.28s .42s ease-in-out both}
+  .splashScreen.ready .studioHint {animation:studioHint var(--studio-duration) both}
+}
+@keyframes studioReveal {
+  from {opacity:0;transform:scale(.94)}
+  19% {opacity:1}
+  84% {opacity:1;transform:scale(1)}
+  to {opacity:0;transform:scale(1.005)}
+}
+@keyframes studioShine {
+  from {background-position:105% 0;opacity:0}
+  24%,76% {opacity:1}
+  to {background-position:-5% 0;opacity:0}
+}
+@keyframes studioHint {
+  0%,16%,100% {opacity:0}
+  32%,84% {opacity:1}
+}

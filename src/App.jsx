@@ -37,8 +37,7 @@ import {
   onFullscreenChange,
   toggleFullscreen
 } from './game/fullscreen.js';
-import { introJaVista, marcarIntroVista } from './game/intro.js';
-import { BLACK_SCREEN_MS, LOGO_FADE_MS } from './game/temposDeEntrada.js';
+import SplashScreen from './SplashScreen.jsx';
 import {
   CHAVE_FALANTE_FINAL,
   caminhoDaArteFinal,
@@ -201,26 +200,11 @@ const BIOME_ACCENT_COLORS = {
 
 const ENTRY_PHASE = {
   MENU: 'menu',
-  BLACK: 'black',
   LOGO: 'logo',
   LORE: 'lore',
   PLAYING: 'playing'
 };
 
-/* `BLACK_SCREEN_MS` e `LOGO_FADE_MS` moram em `game/temposDeEntrada.js`. A
-   animação do logo é CSS e não lê nada de JavaScript, então o acoplamento entre os
-   dois é só de conversa — e é testado contra a folha de estilo. */
-/**
- * A versão do jogo, mostrada no rodapé do menu e usada para armar o splash.
- *
- * ## Mudar aqui rearma o splash de todo mundo
- *
- * É o único lugar que decide isso. `intro.js` guarda a **versão** em que o splash
- * foi visto, e compara com este número: enquanto os dois batem, o splash não
- * repete; quando um sobe, ele volta para todo mundo. Uma correção de arte sem
- * subir a versão deixa o logo novo invisível justamente para quem já viu o
- * antigo.
- */
 const GAME_VERSION = '0.3.0';
 
 /**
@@ -527,7 +511,6 @@ export default function App() {
    */
   const ponteiroRef = useRef(null);
   const stateRef = useRef(initialState);
-  const entryTimeoutRef = useRef([]);
   const hudRef = useRef(null);
 
   const [gameState, setGameState] = useState(initialState);
@@ -581,7 +564,8 @@ export default function App() {
   /** O índice por ref, para o laço de controle não depender do React. */
   const cenaFinalRef = useRef({ indice: 0 });
   const [rewardRefreshCost, setRewardRefreshCost] = useState(10);
-  const [entryPhase, setEntryPhase] = useState(ENTRY_PHASE.MENU);
+  const [entryPhase, setEntryPhase] = useState(ENTRY_PHASE.LOGO);
+  const finishIntro = useCallback(() => setEntryPhase(ENTRY_PHASE.MENU), []);
   const [loreBioma, setLoreBioma] = useState(null);
   const [loreIndice, setLoreIndice] = useState(0);
   const [showSettings, setShowSettings] = useState(false);
@@ -605,7 +589,7 @@ export default function App() {
   useEffect(() => {
     if (showBiomeSelect) {
       precarLore(selectedBiomeId);
-    } else if (entryPhase === ENTRY_PHASE.MENU) {
+    } else if (entryPhase === ENTRY_PHASE.MENU || entryPhase === ENTRY_PHASE.LOGO) {
       precarLore(firstBiome.id);
     } else if (temCenaFinal(gameState.cave)) {
       prepararPaineis(paineisDaCenaFinal(gameState.biomeId));
@@ -1192,9 +1176,6 @@ export default function App() {
       window.removeEventListener('cob-player-dead', handlePlayerDead);
       window.removeEventListener('cob-exit-decision', handleExitDecision);
 
-      entryTimeoutRef.current.forEach((timeoutId) => window.clearTimeout(timeoutId));
-      entryTimeoutRef.current = [];
-
       if (gameRef.current) {
         gameRef.current.destroy(true);
         gameRef.current = null;
@@ -1238,44 +1219,6 @@ export default function App() {
   }, [entryPhase]);
 
   /**
-   * Entra na caverna a partir do menu.
-   *
-   * Sempre pede tela cheia e trava a orientação, em toda entrada — isso não tem
-   * nada a ver com o splash. E o pedido precisa acontecer **aqui**, de forma
-   * síncrona, dentro do clique: o Fullscreen API só aceita um pedido feito a
-   * partir de um gesto do usuário, e pedir depois de um `setTimeout` é recusado.
-   * Por isso a sequência de intro vive depois desta linha, e não antes.
-   *
-   * ## O splash só na primeira vez
-   *
-   * Antes, toda vez que se saía do menu vinha 900ms de tela preta e 2200ms do
-   * logo da ArchangelSoft — mais de três segundos para entrar no jogo, repetidos
-   * toda sessão. Agora:
-   *
-   * - **Primeira vez neste navegador**: preto, logo, jogo. E o sinal é salvo.
-   * - **Depois disso**: direto para o jogo, sem preto e sem logo.
-   *
-   * O preto vai junto porque ele só existia para cobrir a troca antes do logo. Com
-   * o logo fora, sobra um segundo e meio de nada — a pior das duas leituras, que é
-   * pausar sem mostrar nada.
-   *
-   * A regra mora em `src/game/intro.js`, que é testada de verdade: o
-   * `localStorage` entra como argumento, e o que se afirma é o que acontece.
-   */
-  /**
-   * Entra no jogo, ou mostra a lore do bioma antes.
-   *
-   * ## Por que a lore mora aqui e não em `finalizeCaveEntry`
-   *
-   * A ordem importa. A splash da ArchangelSoft vem **antes** da lore: quem entra
-   * pelo menu vê o logo e depois o mineiro. Se a lore fosse aberta dentro de
-   * `finalizeCaveEntry`, ela apareceria por cima do logo — e, no caminho sem
-   * `playIntro`, entraria antes do `cob-enter-cave` ter pintado o primeiro quadro
-   * da caverna que fica logo atrás dela.
-   *
-   * Passar por aqui resolve as duas: `startEntrySequence` termina em
-   * `irParaOJogo`, e `finalizeCaveEntry` também.
-   *
    * ## Só a primeira caverna do bioma
    *
    * `isBiomeStartCave` é o filtro. Passar por isto a cada caverna repetiria a
@@ -1343,29 +1286,9 @@ export default function App() {
     requestGameplayFullscreen();
     tryLockLandscape();
 
-    entryTimeoutRef.current.forEach((timeoutId) => window.clearTimeout(timeoutId));
-    entryTimeoutRef.current = [];
-
     setShowSettings(false);
     setShowInfoModal(false);
-
-    if (introJaVista(null, GAME_VERSION)) {
-      irParaOJogo();
-      return;
-    }
-
-    marcarIntroVista(null, GAME_VERSION);
-    setEntryPhase(ENTRY_PHASE.BLACK);
-
-    const logoTimeout = window.setTimeout(() => {
-      setEntryPhase(ENTRY_PHASE.LOGO);
-    }, BLACK_SCREEN_MS);
-
-    const playTimeout = window.setTimeout(() => {
-      irParaOJogo();
-    }, BLACK_SCREEN_MS + LOGO_FADE_MS);
-
-    entryTimeoutRef.current.push(logoTimeout, playTimeout);
+    irParaOJogo();
   };
 
   const syncLocalState = (nextState) => {
@@ -2813,7 +2736,9 @@ export default function App() {
   const noRewardsLeft = rewardOptions.length === 0;
 
   const showMenu = entryPhase === ENTRY_PHASE.MENU && !showRotateLock;
-  const showRotateGate = showRotateLock;
+  const showRotateGate = showRotateLock && entryPhase !== ENTRY_PHASE.LOGO;
+  const offerFullscreen = settings.autoFullscreen && isFullscreenSupported() &&
+    !isStandaloneDisplay() && !isFullscreenActive();
 
   const currentObjectives = getObjectiveProgressList(gameState);
   const unlockedBiomes = getUnlockedBiomes(gameState.bestCave ?? 1, settings.developerMode);
@@ -2835,7 +2760,7 @@ export default function App() {
   // "SAÍDA" aparecendo por cima da vinheta.
   useEffect(() => {
     window.dispatchEvent(
-      new CustomEvent('cob-attract-mode', { detail: { active: entryPhase === ENTRY_PHASE.MENU } })
+      new CustomEvent('cob-attract-mode', { detail: { active: entryPhase === ENTRY_PHASE.MENU || entryPhase === ENTRY_PHASE.LOGO } })
     );
   }, [entryPhase]);
 
@@ -2849,7 +2774,7 @@ export default function App() {
     const replyToScene = () => {
       window.dispatchEvent(new CustomEvent('cob-settings', { detail: buildSceneSettings(settings) }));
       window.dispatchEvent(
-        new CustomEvent('cob-attract-mode', { detail: { active: entryPhase === ENTRY_PHASE.MENU } })
+        new CustomEvent('cob-attract-mode', { detail: { active: entryPhase === ENTRY_PHASE.MENU || entryPhase === ENTRY_PHASE.LOGO } })
       );
       window.dispatchEvent(new CustomEvent('cob-hud-inset', { detail: { height: hudHeight } }));
     };
@@ -3564,18 +3489,10 @@ export default function App() {
           </div>
         )}
 
-        {entryPhase === ENTRY_PHASE.BLACK && <div className="entry-overlay intro-black-screen" />}
-
         {entryPhase === ENTRY_PHASE.LOGO && (
-          <div className="entry-overlay splash-overlay">
-            <img
-              src="./assets/archangelsoft_splash.jpg"
-              alt="ArchangelSoft"
-              className="archangelsoft-splash"
-              width="1280"
-              height="1280"
-            />
-          </div>
+          <SplashScreen onFinish={finishIntro}
+            onFullscreen={offerFullscreen ? requestGameplayFullscreen : undefined}
+            hint={t(offerFullscreen ? 'fullscreen.enter' : 'pause.continue')} />
         )}
 
         {showLore && (

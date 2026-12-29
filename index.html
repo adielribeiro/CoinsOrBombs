@@ -8,6 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
+    <link rel="preload" as="image" href="./assets/ArchangelSoft.webp" />
     <title>CoinsOrBombs — minerar moedas ou detonar bombas</title>
     <meta
       name="description"
@@ -33,15 +34,10 @@
     <style>
       html, body, #root { margin: 0; width: 100%; height: 100%; background: #0e1116; }
       body { font-family: Inter, system-ui, sans-serif; color: #fff; }
-      #boot {
-        position: fixed; inset: 0; display: grid; place-items: center;
-        background: #0e1116; color: #8df0b0; font: 600 14px/1.4 system-ui, sans-serif;
-        letter-spacing: 0.12em; text-transform: uppercase;
-      }
     </style>
   </head>
   <body>
-    <div id="root"><div id="boot">Carregando a mina…</div></div>
+    <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
