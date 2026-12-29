@@ -93,6 +93,8 @@ import {
   renomearJogo,
   saveCompativelComOModo
 } from './game/saves.js';
+import { createPad } from './archPad.js';
+import './archPad.css';
 import { criarLeitorDeControle } from './game/gamepad.js';
 import { alvoSobElemento, criarNavegadorDeFoco, passoDeRepeticao } from './game/foco.js';
 import { fechaTelaDoTopo, telaDoTopo } from './game/telas.js';
@@ -861,6 +863,7 @@ export default function App() {
 
   useEffect(() => {
     const handleKeyDown = (event) => {
+      if (document.querySelector('dialog.arch-pad[open]')) return;
       if (event.key !== 'Escape' || isFullscreenActive()) return;
 
       pedirPausa();
@@ -1985,6 +1988,9 @@ export default function App() {
    * de o laço ler por ref e não por dependência.
    */
   controleRef.current = {
+    opening: entryPhase === ENTRY_PHASE.LOGO,
+    skipIntro: finishIntro,
+    gameplay: entryPhase === ENTRY_PHASE.PLAYING && !gameState.inLobby && !showRotateLock,
     telas: telasAbertas,
     fechar: fecharTelaPeloNome,
     podePausar: pauseAvailable,
@@ -2015,7 +2021,9 @@ export default function App() {
   };
 
   useEffect(() => {
-    const leitor = criarLeitorDeControle();
+    const pad = createPad('coinsorbombs:pad:v1',{0:'Confirmar / minerar',1:'Voltar',2:'Pular / teclado'});
+    let pads = [];
+    const leitor = criarLeitorDeControle({ obterPads: () => pads });
     /**
      * A navegação da superfície aberta.
      *
@@ -2215,11 +2223,18 @@ export default function App() {
 
       ultimoQuadro = agora;
 
+      const sample = pad.poll();
+      const device = sample.device;
+      pads = device ? [{ connected:true, id:device.id, axes:device.axes, buttons:sample.buttons }] : [];
       const estado = leitor.ler();
       const atual = controleRef.current;
       const nomeDaTela = telaDoTopo(atual.telas);
       const shell = shellRef.current;
 
+      if (sample.blocked) {
+        animacao = requestAnimationFrame(quadro);
+        return;
+      }
       if (estado.conectado !== conectadoAntes) {
         conectadoAntes = estado.conectado;
         setControleConectado(estado.conectado);
@@ -2317,8 +2332,9 @@ export default function App() {
        * passar pelo fundo, e sem isto a seta jogaria o foco no chão e o `A`
        * perderia o alvo que a pessoa já tinha escolhido com o d-pad.
        */
-      const sob = ponteiro.visivel ? alvoSobOPonteiro() : null;
+      const sob = estado.conectado && ponteiro.visivel ? alvoSobOPonteiro() : null;
       const domTemOComando = Boolean(sob?.elemento);
+      const focused = document.activeElement;
 
       /**
        * Quem decide o foco neste quadro.
@@ -2351,7 +2367,10 @@ export default function App() {
       // não há tela nenhuma aberta, e sem esta guarda o `B` cairia no ramo de
       // pausa ou passaria direto para a cena do Phaser — que moveria o cursor e
       // quebraria uma pedra por baixo da tarja, sem a pessoa ver nada.
-      if (atual.cenaFinal) {
+      if (atual.opening) {
+        foiParaOMenu = true;
+        if (estado.bordas.confirmar || estado.bordas.pular || estado.bordas.pausa) atual.skipIntro();
+      } else if (atual.cenaFinal) {
         // A cena final vem **antes** da lore: ela é a última sequência do jogo e
         // não pode ficar atrás de uma entrada de bioma. `B`/`Square` pulam os
         // painéis direto para os créditos.
@@ -2401,7 +2420,10 @@ export default function App() {
         // seta antes dos ramos, porque é uma regra do jogo inteiro e não do menu.
         const analogoMoveu = ponteiroAndou;
 
-        if (nomeDaTela === 'pausa' && estado.bordas.pausa) {
+        if (nomeDaTela === 'jogos' && estado.bordas.pular) {
+          const input = raizTela.querySelector('.saves-rename input, #cob-save-name');
+          if (input) { ponteiroSobre(input); pad.keyboard(input); }
+        } else if (nomeDaTela === 'pausa' && estado.bordas.pausa) {
           atual.fechar('pausa');
         } else if (estado.bordas.voltar && nomeDaTela && !analogoMoveu) {
           atual.fechar(nomeDaTela);
@@ -2418,7 +2440,8 @@ export default function App() {
           //
           // Fica **depois** do `B` de propósito: quem aperta os dois juntos fecha a
           // tela, que é o que o `Esc` faz, em vez de ativar o item em foco.
-          nav.ativar();
+          if (document.activeElement?.matches('input.saves-input')) pad.keyboard(document.activeElement);
+          else nav.ativar();
         } else if (!analogoMoveu) {
           // Com a barra em foco, o d-pad para os lados mexe nela e não no foco.
           // Sem esta guarda, configurar a sensibilidade andaria a seleção do menu a
@@ -2448,7 +2471,8 @@ export default function App() {
           // seguinte perde o primeiro passo.
           if (!mexeuNaBarra) nav.moverComRepeticao(estado.direcoes.dominante);
         }
-      } else if (estado.bordas.pausa || (estado.bordas.voltar && atual.podePausar)) {
+        if (!analogoMoveu && focused !== document.activeElement) ponteiroSobre(document.activeElement);
+      } else if (atual.podePausar && (estado.bordas.pausa || estado.bordas.voltar)) {
         // Sem tela aberta, `voltar` também abre a pausa: é o que o `Esc` faz, e
         // os dois precisam concordar.
         //
@@ -2497,7 +2521,9 @@ export default function App() {
       // o `A` foi para o botão, como o clique vai para o botão, e a caverna não pode
       // quebrar uma pedra ao mesmo tempo. Sem esta linha, mirar num botão do HUD e
       // apertar `A` aciona o botão **e** quebra a pedra da frente.
-      const paraCena = domTemOComando
+      const blockedBy = nomeDaTela ?? superficie ?? (atual.cenaFinal ? 'cenaFinal' :
+        atual.lore ? 'lore' : !atual.gameplay || foiParaOMenu ? 'interface' : null);
+      const paraCena = domTemOComando || blockedBy
         ? { ...estado, bordas: { ...estado.bordas, confirmar: false } }
         : estado;
 
@@ -2505,7 +2531,7 @@ export default function App() {
         new CustomEvent('cob-controle', {
           detail: {
             estado: paraCena,
-            telaAberta: nomeDaTela ?? (atual.cenaFinal ? 'cenaFinal' : atual.lore ? 'lore' : null),
+            telaAberta: blockedBy,
             /**
              * A posição da seta, para a caverna mirar.
              *
@@ -2539,6 +2565,7 @@ export default function App() {
     animacao = requestAnimationFrame(quadro);
 
     return () => {
+      pad.close();
       if (animacao !== null) cancelAnimationFrame(animacao);
     };
   }, []);
@@ -3449,6 +3476,7 @@ export default function App() {
 
               <div className="menu-foot">
                 <span className="menu-foot-item">v{GAME_VERSION}</span>
+                {controleConectado && <span className="menu-foot-item">Select · 🎮</span>}
               </div>
             </div>
           </div>

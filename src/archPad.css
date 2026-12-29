@@ -1,0 +1,12 @@
+dialog.arch-pad {
+  margin:auto; border:1px solid #dbba78; padding:clamp(12px,3vh,24px);
+  width:min(94vw,550px); max-height:94dvh; overflow:auto;
+  background:linear-gradient(#22253b,#0e0f19); color:#fff2d7;
+  border-radius:16px; text-align:center; font:600 16px system-ui;
+  box-shadow:0 16px 64px #000a;
+}
+.arch-pad::backdrop {background:#030510ce}
+.arch-pad output {display:block;margin:10px 0 16px;color:#ffda89;overflow-wrap:anywhere;white-space:pre-wrap}
+.arch-pad>div {display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:5px}
+.arch-pad button {background:#101426;border:1px solid #72614a;color:white;padding:7px 0;border-radius:6px;font:600 clamp(12px,3vw,16px) system-ui}
+.arch-pad button:focus,.arch-pad button:hover {outline:2px solid #ffe0a3;background:#ffd989;color:#241307}

@@ -2093,7 +2093,7 @@ button {
 
 /* Com o ponteiro visível, o anel de foco some: o ponteiro já está em cima do
    alvo, e os dois marcadores juntos duplicam a mesma informação. */
-.app-shell[data-controle='1'] :focus {
+.game-area[data-controle='1'] :focus {
   outline-color: color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
@@ -2468,7 +2468,7 @@ button {
    foco, e o anel vem daí. É o mesmo anel do teclado, com a cor de acento.
    ========================================================================== */
 
-.app-shell[data-controle='1'] :focus {
+.game-area[data-controle='1'] :focus {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   box-shadow: 0 0 0 4px rgba(141, 240, 176, 0.16);

@@ -1,3 +1,4 @@
+import { rumble } from '../../archPad.js';
 import {
   ENVIRONMENTS,
   applyEnvironmentReward,
@@ -1954,6 +1955,7 @@ export class CaveScene extends Phaser.Scene {
       this.wornRocks -= 1;
       this.notify(t('challenge.wear', { n: this.wornRocks }));
     }
+    if (!isBonus && this.cursorVisivel) rumble();
     tile.hp -= 1;
 
     if (tile.hp > 0) {
@@ -2160,6 +2162,7 @@ export class CaveScene extends Phaser.Scene {
 
       message = `${isBonus ? `${t('msg.coinBonus')} ` : ''}${t('msg.coinFound', { count: gain })}`;
     } else if (revealedContent === 'bomb') {
+      if (this.cursorVisivel) rumble(true);
       this.metaState.bombs += 1;
       this.metaState.bombsRemaining = Math.max(0, (this.metaState.bombsRemaining ?? 0) - 1);
       const effect = bombEffect(tile.bombVariant, this.metaState.cave, this.metaState.coins);

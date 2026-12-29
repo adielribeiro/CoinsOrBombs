@@ -488,3 +488,7 @@ página e checa as dependências.
 ## Licença
 
 [MIT](LICENSE) © 2026 Adiel Vale · ArchangelSoft
+
+## Controle da ArchangelSoft
+
+Use o direcional para navegar e o analógico esquerdo para mover o ponteiro. A (×) confirma ou minera. B (○) volta. Start abre a pausa e Select configura os botões. X (□) pula a história ou abre o teclado nos jogos salvos. No teclado, X apaga, Start conclui e B cancela. A vibração depende do controle e do navegador.
