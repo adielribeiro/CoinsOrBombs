@@ -1,15 +1,15 @@
-import { capacidadeDeUtilitarios, hasUtilitySpace, utilityCount } from './game/challenges.js';
+import SettingsPanel from './ui/SettingsPanel.jsx';
+import GameHud from "./ui/GameHud.jsx";
+import UtilityShop from "./ui/UtilityShop.jsx";
+import { SETTINGS_STORAGE_KEY, PROFILE_STORAGE_KEY, DEFAULT_SETTINGS, readSettings, readStorage, writeStorage, isCoarsePointerDevice, prefersReducedMotion, buildSceneSettings, needsLandscapeGate, tryLockLandscape } from './ui/settings.js';
+import packageMetadata from '../package.json';
+import { capacidadeDeUtilitarios, hasUtilitySpace } from './game/challenges.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createGame } from './game/createGame.js';
 import { duracaoDaCarta } from './game/cartaFinal.js';
 import {
-  UPGRADE_IDS,
-  UPGRADES,
-  chaveDoProximoBeneficio,
   comprarMelhoria,
-  custoDoProximoNivel,
   nivelDe,
-  nivelMaximo,
   saldoDeReliquias
 } from './game/melhorias.js';
 import {
@@ -49,7 +49,6 @@ import {
   LOCALES,
   createTranslator,
   getLocale,
-  readStoredLocale,
   setLocale,
   t as tNoCarregamento
 } from './i18n/index.js';
@@ -110,6 +109,8 @@ import {
 } from './game/lore.js';
 import { getBackdropKey } from './game/backdrops.js';
 import './styles/app.css';
+
+const GAME_VERSION = packageMetadata.version;
 
 function usarPainelOriginal(event) {
   const img = event.currentTarget;
@@ -207,7 +208,7 @@ const ENTRY_PHASE = {
   PLAYING: 'playing'
 };
 
-const GAME_VERSION = '0.3.0';
+
 
 /**
  * Os parágrafos da carta, na ordem em que sobem.
@@ -234,179 +235,6 @@ const FINALE_TRECHOS = [
   'finale.team',
   'finale.closing'
 ];
-
-const SETTINGS_STORAGE_KEY = 'coinsorbombs:settings:v1';
-const PROFILE_STORAGE_KEY = 'coinsorbombs:profile:v1';
-
-/**
- * Configurações que o jogador escolhe.
- *
- * `reducedMotion` e `showGrid` saíram daqui junto com os interruptores. As duas
- * agora são derivadas: a animação reduzida vem de `prefers-reduced-motion` e a
- * grade fica sempre desligada. Ver `buildSceneSettings`.
- *
- * `language` não tem um valor fixo aqui, e essa é a diferença em relação às
- * outras três. As três são decisões do jogador com um padrão razoável; o idioma
- * depende de uma informação que só o navegador tem — o idioma que a pessoa lê.
- * `readStoredLocale` resolve a ordem: o que foi salvo, senão o que o navegador
- * pede, senão português. Escrever `'pt-BR'` aqui sobrescreveria a detecção com um
- * literal, e o navegador em espanhol receberia português sem nunca perguntar.
- */
-const DEFAULT_SETTINGS = {
-  persistProgress: true,
-  autoFullscreen: true,
-  developerMode: false,
-  /**
-   * A escala entre o empurrão do analógico e o deslocamento do ponteiro.
-   *
-   * `1` é o padrão e não é um número arbitrário: é a velocidade que um mouse
-   * "de média" entrega. Os outros valores são de `SENSIBILIDADES`, e não uma
-   * aritmética — um `+0.25` deixaria o estado guardar valores que o menu não
-   * sabe mostrar.
-   */
-  ponteiroSensibilidade: SENSIBILIDADE_PADRAO,
-  /**
-   * O teto de quanto o ponteiro anda por segundo.
-   *
-   * Separate da sensibilidade de propósito. A sensibilidade é a resposta embaixo —
-   * quanto anda com um empurrão pequeno, que é a mira fina. A velocidade é o teto:
-   * quanto anda no fim do curso, que é o deslocamento longo. Se fossem um número
-   * só, quem quisesse atravessar a tela depressa acabaria com a mira fina também
-   * acelerada.
-   */
-  ponteiroVelocidade: VELOCIDADE_PADRAO
-};
-
-/**
- * Lê as configurações, descartando as chaves que deixaram de existir.
- *
- * `readStorage` faz merge com o que está salvo, e é o comportamento certo para
- *_defaults_ novos. Mas para uma chave REMOVIDA ele é o contrário do que se
- * quer: o `showGrid: true` de um jogador que tinha ligado a grade voltava do
- * navegador e entrava no estado, mesmo sem mais nenhum interruptor na tela.
- *
- * O efeito prático era o pior dos dois: a cena recebia `showGrid: true` e
- * desenhava a grade, e o jogador não tinha caminho para desligar. `buildSceneSettings`
- * já neutraliza isso, mas deixar a chave no estado é armadilha para quem for
- * mexer aqui depois — um `settings.showGrid` lido em qualquer lugar voltaria a
- * valer sem ninguém saber por quê.
- *
- * Descartar na leitura faz o `localStorage` se curar sozinho na próxima
- * gravação, e o estado passa a descrever só o que existe.
- */
-const CHAVES_DE_SETTINGS_REMOVIDAS = ['reducedMotion', 'showGrid'];
-
-function readSettings() {
-  const lido = readStorage(SETTINGS_STORAGE_KEY, DEFAULT_SETTINGS);
-  const limpo = { ...lido };
-
-  for (const chave of CHAVES_DE_SETTINGS_REMOVIDAS) {
-    delete limpo[chave];
-  }
-
-  // O idioma é resolvido DEPOIS do merge, e nunca a partir dele. Um valor
-  // salvo que não existe mais no jogo — idioma removido numa atualização, ou
-  // storage editado à mão — é ignorado, e a detecção do navegador assume. Sem
-  // isso o estado descreveria um idioma que nenhuma cadeia sabe traduzir, e o
-  // `createTranslator` cairia no português calado em vez de detectar.
-  limpo.language = readStoredLocale(SETTINGS_STORAGE_KEY);
-
-  return limpo;
-}
-
-function readStorage(key, fallback) {
-  if (typeof window === 'undefined') return fallback;
-
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function writeStorage(key, value) {
-  if (typeof window === 'undefined') return;
-
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // modo privado / storage bloqueado: o jogo segue funcionando sem persistir
-  }
-}
-function isCoarsePointerDevice() {
-  if (typeof window === 'undefined') return false;
-  if (typeof window.matchMedia !== 'function') return false;
-
-  return window.matchMedia('(pointer: coarse)').matches;
-}
-
-/**
- * O sistema pede menos animação?
- *
- * Havia um interruptor "Reduzir animações" nas configurações, e ele saiu. A
- * opção não foi junto com o comportamento: agora quem desliga partículas, o
- * tremor da picareta e o pulso da saída é o SISTEMA, pelo
- * `prefers-reduced-motion`.
- *
- * A troca é melhor do que aoption original em dois sentidos. Primeiro, não
- * exige que o jogador saiba que existe a opção, procure no menu e ligue.
- * Segundo, respeita a preferência de quem muda o sistema inteiro, e não só
- * este site. Apagar o interruptor e manter o comportamento preso num booleano
- * salvo seria tirar a acessibilidade de quem depende dela.
- */
-function prefersReducedMotion() {
-  if (typeof window === 'undefined') return false;
-  if (typeof window.matchMedia !== 'function') return false;
-
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-/**
- * O que vai para a cena do Phaser.
- *
- * Sai de uma função, e não dos dois `dispatchEvent` inline, porque eles já
- *eram dois lugares para manter em sincronia e era exatamente aí que a
- * divergência apareceria: um enviaria `reducedMotion` e o outro não.
- */
-function buildSceneSettings(settings) {
-  return {
-    ...settings,
-    reducedMotion: prefersReducedMotion(),
-    // A grade isométrica também perdeu o interruptor. Aqui vai explícito
-    // porque `readStorage` faz merge com o que está salvo: um jogador que tinha
-    // ligado a grade continuaria com ela ligada, sem nenhum caminho para
-    // desligar. Fixar o valor é o que neutraliza a preferência antiga.
-    showGrid: false
-  };
-}
-
-/**
- * A detecção antiga era só `largura <= 900 && altura > largura`, o que
- * classificava janelas de desktop estreitas como celular em retrato. Pior:
- * o gate de rotação só ficava visível abaixo de 640px de CSS, então entre
- * 641px e 900px o menu era escondido E o aviso não aparecia — tela preta
- * sem nenhum caminho para recuperar.
- */
-function needsLandscapeGate() {
-  if (typeof window === 'undefined') return false;
-  if (!isCoarsePointerDevice()) return false;
-  if (window.innerWidth <= window.innerHeight) return true;
-
-  return window.innerWidth <= 560;
-}
-
-function tryLockLandscape() {
-  if (typeof window === 'undefined') return;
-
-  const orientationApi = window.screen?.orientation;
-
-  if (orientationApi?.lock) {
-    orientationApi.lock('landscape').catch(() => {
-      // alguns navegadores bloqueiam essa chamada
-    });
-  }
-}
 
 function normalizeProgressState(state) {
   const maxHp = Math.max(1, state?.maxHp ?? 2);
@@ -2810,6 +2638,48 @@ export default function App() {
     return () => window.removeEventListener('cob-scene-ready', replyToScene);
   }, [settings, entryPhase, hudHeight]);
 
+  const resetProgress = () => {
+    // O botão reinicia o jogo em andamento, não o perfil global.
+    // Com o destravamento por jogo, o que trava e destrava é o
+    // `bestCave` do slot ativo — zerar só o `profile` deixaria os
+    // biomas liberados e o botão não faria nada visível.
+    //
+    // O slot em si sobrevive, com o nome que a pessoa deu: o botão
+    // se chama "Reiniciar progresso", e apagar o jogo inteiro é a
+    // ação da tela de jogos, com a confirmação dela.
+    //
+    // A marca de teste sobrevive também, e é o que tem de sobreviver:
+    // reiniciar um save de teste com o estado inicial **normal**
+    // produziria um save que o modo desenvolvedor recusa a abrir, e
+    // a pessoa ficaria sem poder usá-lo até criar outro.
+    if (activeSaveId) {
+      const emTeste = stateRef.current.dev === true;
+      const reiniciado = montarEstadoCarregado(
+        {
+          ...(emTeste ? estadoInicialDev(1) : estadoInicial(1)),
+          bestCave: 1
+        },
+        t
+      );
+
+      gravarEstadoDoJogo(null, activeSaveId, reiniciado);
+      syncLocalState(reiniciado);
+      setSaves(listarJogos(null));
+    }
+
+    setProfile({ bestCave: 1 });
+    // O modo desenvolvedor sobrevive ao reset: o botão se
+    // chama "Reiniciar progresso", e desligar a ferramenta de
+    // teste no meio de uma sessão seria surpresa. O idioma
+    // sobrevive pelo mesmo motivo, e por um segundo: reiniciar
+    // o progresso é sobre a run, não sobre como a pessoa lê.
+    setSettings((current) => ({
+      ...DEFAULT_SETTINGS,
+      developerMode: current.developerMode,
+      language: current.language
+    }));
+  };
+
   return (
     <div className="app-shell">
       <main className="game-area" ref={shellRef}>
@@ -2827,115 +2697,10 @@ export default function App() {
           data-visivel="0"
         />
 
-        {showGameHud && (
-          <>
-            <div className="hud-bar" ref={hudRef}>
-              {/*
-                Rótulos curtos em vez de emoji: no HUD de console o número é
-                a informação e o texto curto diz o que é. Emoji brigava com
-                a grade do tracker e com a fonte nova.
-              */}
-              <div className="hud-cluster">
-                <div className="hud-pill">
-                  <span>{t('hud.cave')}</span>
-                  <strong>{activeProgress.label}</strong>
-                </div>
-
-                <div className="hud-pill hud-pill-wide">
-                  <span>{t('hud.biome')}</span>
-                  <strong>{t(activeBiome.nameKey)}</strong>
-                </div>
-              </div>
-
-              <div className="hud-cluster hud-cluster-vitals">
-                <div
-                  className={`hud-pill hud-pill-heart ${pulsingPill === 'heart' ? 'pulsing' : ''}`}
-                  title={t('hud.titleLife')}
-                >
-                  <span>{t('hud.hp')}</span>
-                  <strong>
-                    {gameState.hp}/{gameState.maxHp}
-                  </strong>
-                </div>
-
-                <div className="hud-pill" title={t('hud.titleCoins')}>
-                  <span>{t('hud.coins')}</span>
-                  <strong>{gameState.coins}</strong>
-                </div>
-
-                <div
-                  className={`hud-pill hud-pill-risk ${pulsingPill === 'risk' ? 'pulsing' : ''}`}
-                  title={t('hud.titleBombs')}
-                >
-                  <span>{t('hud.bombs')}</span>
-                  <strong>{gameState.bombsRemaining ?? 0}</strong>
-                </div>
-
-                {/* O saldo, e não a soma do catálogo. A soma responde "quantas relíquias
-                    diferentes eu já achei?", que é pergunta da tela de Informações; a HUD
-                    responde "quanto eu tenho pra gastar?", que é a pergunta de quem está no
-                    meio de uma run. Com as duas no mesmo lugar, a pessoa via "RELÍQUIAS 0"
-                    na HUD com 40 na loja. */}
-                <div className="hud-pill" title={t('hud.titleRelics')}>
-                  <span>{t('hud.relics')}</span>
-                  <strong>{saldoReliquias}</strong>
-                </div>
-
-                <div className="hud-pill" title={t('hud.titlePickaxe')}>
-                  <span>{t('hud.pickaxe')}</span>
-                  <strong>{gameState.pickaxeLevel}</strong>
-                </div>
-              </div>
-
-              <div className="utility-bar" role="group" aria-label={t('hud.utilitiesAria')}>
-                {utilityCatalog.map((utility) => {
-                  const count = gameState.utilities?.[utility.id] ?? 0;
-                  const isSelected = selectedUtility === utility.id;
-
-                  return (
-                    <div
-                      key={utility.id}
-                      className={`utility-slot ${isSelected ? 'selected' : ''} ${count > 0 ? 'has-item' : 'is-empty'}`}
-                      style={{ '--util-accent': utility.tone }}
-                    >
-                      <button
-                        className="utility-icon-btn"
-                        type="button"
-                        onClick={() => setSelectedUtility(isSelected ? null : utility.id)}
-                        disabled={count <= 0}
-                        aria-pressed={isSelected}
-                        aria-label={t('hud.utilityAria', { name: utility.name, count, description: utility.description })}
-                        title={t('hud.utilityTitle', { name: utility.name, count })}
-                      >
-                        <span className="utility-icon" aria-hidden="true">
-                          {utility.icon}
-                        </span>
-                        <span className="utility-count">x{count}</span>
-                      </button>
-
-                      {isSelected && count > 0 && (
-                        <button className="utility-use-btn" type="button" onClick={() => useUtility(utility.id)}>
-                          {t('hud.use')}
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/*
-              A tela não mostra mais log de ação. O feedback da exploração é
-              visual e fica no mapa: moeda subindo, explosão, relíquia,
-              tremor da rocha, e o "-N" de quantos cliques faltam sobre a
-              própria pedra. Texto empilhado no canto cobria o mapa.
-            */}
-            {/*
-              Em celular não existe Esc: se o jogo entra em tela cheia, o
-              jogador precisa de um caminho visível para sair.
-            */}
-          </>
-        )}
+        {showGameHud && <GameHud t={t} hudRef={hudRef} activeProgress={activeProgress}
+          activeBiome={activeBiome} pulsingPill={pulsingPill} gameState={gameState}
+          saldoReliquias={saldoReliquias} utilityCatalog={utilityCatalog}
+          selectedUtility={selectedUtility} setSelectedUtility={setSelectedUtility} useUtility={useUtility} />}
 
         {/*
           Toast: não é log. Só aparece quando o jogador pediu uma ação que
@@ -3228,160 +2993,10 @@ export default function App() {
      Sem esta guarda o modal nunca aparecia depois de morrer, e o botão que o abre só
      existia na vitória — os dois tinham de mudar juntos, e é por isso que a guarda
      mora aqui e não dentro do botão. */}
-{showLobby && showUtilityShopModal && (
-          <div className="utility-shop-modal-overlay" data-tela="utilitaria" onClick={() => setShowUtilityShopModal(false)}>
-            <div className="utility-shop-modal" onClick={(event) => event.stopPropagation()}>
-              <div className="utility-shop-modal-header">
-                <div>
-                  <h2>{t('shop.title')}</h2>
-                  <p>
-                    {t('challenge.bag', {
-                      n: utilityCount(gameState.utilities),
-                      max: capacidadeDeUtilitarios(nivelDe(gameState, 'capacidade'))
-                    })} · 🪙 {gameState.coins}
-                  </p>
-                </div>
-
-                <button
-                  className="utility-shop-close-btn"
-                  type="button"
-                  onClick={() => setShowUtilityShopModal(false)}
-                >
-                  {t('common.close')}
-                </button>
-              </div>
-
-              <div className="utility-shop-line">
-                {utilityCatalog.map((utility) => {
-                  const hasSpace = hasUtilitySpace(
-      gameState.utilities,
-      capacidadeDeUtilitarios(nivelDe(gameState, 'capacidade'))
-    );
-                  const canBuy = hasSpace && gameState.coins >= utility.cost;
-                  const owned = gameState.utilities?.[utility.id] ?? 0;
-
-                  return (
-                    <div key={utility.id} className="utility-shop-pill">
-                      <div className="utility-shop-pill-top">
-                        <span className="utility-shop-pill-icon">{utility.icon}</span>
-                        <div className="utility-shop-pill-text">
-                          <strong>{utility.name}</strong>
-                          <small>{t('shop.inBag', { n: owned })}</small>
-                        </div>
-                      </div>
-
-                      <p>{utility.description}</p>
-
-                      <div className="shop-action-row">
-                        <button
-                          className="shop-buy-btn"
-                          type="button"
-                          onClick={() => buyUtility(utility)}
-                          disabled={!canBuy}
-                        >
-                          {t('shop.buy', { n: utility.cost })}
-                        </button>
-
-                        {!canBuy && (
-                          <small className="shop-buy-note">
-                            {!hasSpace ? t('challenge.bagFull') : t('shop.missing', { n: utility.cost - gameState.coins })}
-                          </small>
-                        )}
-
-                        <button
-                          className="shop-sell-btn"
-                          type="button"
-                          onClick={() => sellUtility(utility)}
-                          disabled={owned <= 0}
-                        >
-                          {owned > 0
-                            ? t('shop.sell', { n: Math.max(1, Math.floor(utility.cost / 2)) })
-                            : t('shop.empty')}
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-
-            </div>
-
-            <div className="shop-section">
-              <div className="shop-section-head">
-                <h3>{t('shop.sectionUpgrades')}</h3>
-                <span className="shop-relic-balance">
-                  {t('shop.relicBalance', { n: saldoReliquias })}
-                </span>
-              </div>
-
-              {/* Uma linha por melhoria, e não um cartão. Cinco cartões altos deixam
-                  a seção mais longa que a tela, e o efeito de cada melhoria é uma
-                  frase — que cabe ao lado do nome. O pips no meio é o nível: três
-                  quadradinhos, e o que está aceso é o que a pessoa comprou. */}
-              <div className="shop-upgrade-list">
-                {UPGRADE_IDS.map((id) => {
-                  const nivel = nivelDe(gameState, id);
-                  const maximo = nivelMaximo(id);
-                  const custo = custoDoProximoNivel(id, nivel);
-                  const noMaximo = custo === null;
-                  const podeComprar = !noMaximo && saldoReliquias >= custo;
-                  const beneficio = chaveDoProximoBeneficio(id, nivel);
-
-                  return (
-                    <div
-                      key={id}
-                      className={`shop-upgrade-row${noMaximo ? ' no-maximo' : ''}`}
-                    >
-                      <span className="shop-upgrade-icon" aria-hidden="true">
-                        {UPGRADES[id].icon}
-                      </span>
-
-                      <div className="shop-upgrade-info">
-                        <strong>{t(`shop.upgrade.${id}.name`)}</strong>
-
-                        {/* O benefício vem traduzido, e não a chave. Passar a chave
-                            como valor de substituição imprimia `shop.upgrade.health.benefit`
-                            na tela: a pessoa lia o nome do texto em vez do texto. */}
-                        <p>
-                          {noMaximo
-                            ? t('shop.maxLevel')
-                            : t('shop.upgradeNext', { benefit: beneficio ? t(beneficio) : '' })}
-                        </p>
-                      </div>
-
-                      <div
-                        className="shop-upgrade-pips"
-                        aria-label={t('shop.level', { atual: nivel, max: maximo })}
-                      >
-                        {Array.from({ length: maximo }, (_, indice) => (
-                          <span key={indice} className={indice < nivel ? 'aceso' : ''} />
-                        ))}
-                      </div>
-
-                      <div className="shop-upgrade-action">
-                        <button
-                          className="shop-buy-btn"
-                          type="button"
-                          onClick={() => buyUpgrade(id)}
-                          disabled={noMaximo || !podeComprar}
-                        >
-                          {noMaximo ? t('shop.maxLevel') : t('shop.buyNext', { n: custo })}
-                        </button>
-
-                        {/* A nota fica **abaixo** do botão, e não ao lado: ao lado ela
-                            divide a largura com ele e o preço quebra em duas linhas. */}
-                        {!podeComprar && !noMaximo && (
-                          <small className="shop-buy-note">
-                            {t('shop.notEnoughRelics')}
-                          </small>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
+        {showLobby && showUtilityShopModal && (
+          <UtilityShop t={t} gameState={gameState} utilityCatalog={utilityCatalog}
+            saldoReliquias={saldoReliquias} setShowUtilityShopModal={setShowUtilityShopModal}
+            buyUtility={buyUtility} sellUtility={sellUtility} buyUpgrade={buyUpgrade} />
         )}
 
         {pauseOpen && (
@@ -4052,203 +3667,10 @@ export default function App() {
         )}
 
         {showSettings && showMenu && (
-          <div className="menu-settings-backdrop" onClick={() => setShowSettings(false)}>
-            <div className="menu-settings-modal" data-tela="configuracoes" onClick={(event) => event.stopPropagation()}>
-              <h2>{t('settings.title')}</h2>
-
-              <label className="settings-toggle">
-                <input
-                  type="checkbox"
-                  checked={settings.autoFullscreen}
-                  onChange={(event) =>
-                    setSettings((current) => ({ ...current, autoFullscreen: event.target.checked }))
-                  }
-                />
-                <span>
-                  <strong>{t('settings.fullscreen')}</strong>
-                  {/* Esta descrição fica porque o caso é do navegador, não da
-                      opção: no iPhone o botão simplesmente não funciona, e sem
-                      dizer isso o jogador acha que a configuração quebrou. */}
-                  {needsPwaHint && <small>{t('settings.fullscreenPwaHint')}</small>}
-                </span>
-              </label>
-
-              <label className="settings-toggle">
-                <input
-                  type="checkbox"
-                  checked={settings.persistProgress}
-                  onChange={(event) =>
-                    setSettings((current) => ({ ...current, persistProgress: event.target.checked }))
-                  }
-                />
-                <span>
-                  <strong>{t('settings.rememberRun')}</strong>
-                </span>
-              </label>
-
-              {/*
-                Sensibilidade e velocidade são duas barras, e não dois pares de
-                botões. A barra é o formato que a pessoa já conhece de qualquer
-                controle de vídeo: arrastar e ver o número mudar junto.
-
-                Sem arraste com controle, uma barra vira campo de texto que ninguém
-                sabe usar — e era esse o motivo dos botões. O que faltava era o
-                caminho do controle até a barra, e ele existe: com a barra em foco, o
-                d-pad para os lados muda o valor. Está em `ajustarBarraEmFoco`, no
-                laço do controle.
-
-                O valor da barra é o **índice** na lista, e não o número de pixels:
-                um `range` contínuo deixaria o estado guardar valores que o menu não
-                consegue mostrar de volta, e `step={1}` é o que garante que a barra
-                e o d-pad andem pelo mesmo caminho.
-              */}
-              <div className="settings-stepper">
-                <strong>{t('settings.pointerSensitivity')}</strong>
-
-                <div className="settings-stepper-row">
-                  <input
-                    type="range"
-                    className="settings-bar"
-                    min={0}
-                    max={SENSIBILIDADES.length - 1}
-                    step={1}
-                    value={indiceDaLista(settings.ponteiroSensibilidade, SENSIBILIDADES)}
-                    onChange={(event) =>
-                      setSettings((current) => ({
-                        ...current,
-                        ponteiroSensibilidade:
-                          SENSIBILIDADES[Number(event.target.value)] ?? SENSIBILIDADE_PADRAO
-                      }))
-                    }
-                  />
-
-                  <output className="settings-stepper-value">
-                    {t('settings.pointerPercent', {
-                      valor: porcentagemDaSensibilidade(settings.ponteiroSensibilidade)
-                    })}
-                  </output>
-                </div>
-
-                <strong>{t('settings.pointerSpeed')}</strong>
-
-                <div className="settings-stepper-row">
-                  <input
-                    type="range"
-                    className="settings-bar"
-                    min={0}
-                    max={VELOCIDADES.length - 1}
-                    step={1}
-                    value={indiceDaLista(settings.ponteiroVelocidade, VELOCIDADES)}
-                    onChange={(event) =>
-                      setSettings((current) => ({
-                        ...current,
-                        ponteiroVelocidade:
-                          VELOCIDADES[Number(event.target.value)] ?? VELOCIDADE_PADRAO
-                      }))
-                    }
-                  />
-
-                  <output className="settings-stepper-value">
-                    {t('settings.pointerPercent', {
-                      valor: porcentagemDaVelocidade(settings.ponteiroVelocidade)
-                    })}
-                  </output>
-                </div>
-
-                <div className="settings-stepper-legends">
-                  <span>{t('settings.pointerLess')}</span>
-                  <span>{t('settings.pointerMore')}</span>
-                </div>
-              </div>
-
-              <label className="settings-toggle settings-toggle-dev">
-                <input
-                  type="checkbox"
-                  checked={settings.developerMode}
-                  onChange={(event) =>
-                    setSettings((current) => ({ ...current, developerMode: event.target.checked }))
-                  }
-                />
-                <span>
-                  <strong>{t('settings.devMode')}</strong>
-                </span>
-              </label>
-
-              {settings.developerMode && (
-                <p className="settings-dev-note">
-                  {t('settings.devNote', { unlocked: unlockedBiomes.length, total: BIOMES.length })}
-                </p>
-              )}
-
-              {/* Estas três linhas saíram: "Entrada", "Orientação recomendada" e "Melhor cave
-                  registrada".
-
-                  As duas primeiras eram resposta a perguntas que o jogador já fez no
-                  sistema — se pediu menos movimento no SO, se o aparelho está deitado.
-                  Repetir a resposta na tela do jogo só ocupa espaço e dá a impressão
-                  de que é uma opção, quando não é: não há interruptor ao lado.
-
-                  A terceira é o estado do jogo dentro das configurações, e é a pior
-                  das três: um número que muda sozinho, numa tela de preferências,
-                  parece algo que a pessoa pode mexer. Ele já aparece no HUD e na
-                  tela de jogos, onde ele é fato e não promessa. */}
-              <div className="settings-actions">
-                <button className="menu-primary-btn compact" type="button" onClick={() => setShowSettings(false)}>
-                  {t('common.close')}
-                </button>
-
-                <button
-                  className="ghost-btn settings-reset-btn"
-                  type="button"
-                  onClick={() => {
-                    // O botão reinicia o jogo em andamento, não o perfil global.
-                    // Com o destravamento por jogo, o que trava e destrava é o
-                    // `bestCave` do slot ativo — zerar só o `profile` deixaria os
-                    // biomas liberados e o botão não faria nada visível.
-                    //
-                    // O slot em si sobrevive, com o nome que a pessoa deu: o botão
-                    // se chama "Reiniciar progresso", e apagar o jogo inteiro é a
-                    // ação da tela de jogos, com a confirmação dela.
-                    //
-                    // A marca de teste sobrevive também, e é o que tem de sobreviver:
-                    // reiniciar um save de teste com o estado inicial **normal**
-                    // produziria um save que o modo desenvolvedor recusa a abrir, e
-                    // a pessoa ficaria sem poder usá-lo até criar outro.
-                    if (activeSaveId) {
-                      const emTeste = stateRef.current.dev === true;
-                      const reiniciado = montarEstadoCarregado(
-                        {
-                          ...(emTeste ? estadoInicialDev(1) : estadoInicial(1)),
-                          bestCave: 1
-                        },
-                        t
-                      );
-
-                      gravarEstadoDoJogo(null, activeSaveId, reiniciado);
-                      syncLocalState(reiniciado);
-                      setSaves(listarJogos(null));
-                    }
-
-                    setProfile({ bestCave: 1 });
-                    // O modo desenvolvedor sobrevive ao reset: o botão se
-                    // chama "Reiniciar progresso", e desligar a ferramenta de
-                    // teste no meio de uma sessão seria surpresa. O idioma
-                    // sobrevive pelo mesmo motivo, e por um segundo: reiniciar
-                    // o progresso é sobre a run, não sobre como a pessoa lê.
-                    setSettings((current) => ({
-                      ...DEFAULT_SETTINGS,
-                      developerMode: current.developerMode,
-                      language: current.language
-                    }));
-                  }}
-                >
-                  {t('common.resetProgress')}
-                </button>
-              </div>
-            </div>
-          </div>
+          <SettingsPanel t={t} settings={settings} setSettings={setSettings}
+            setShowSettings={setShowSettings} needsPwaHint={needsPwaHint}
+            unlockedBiomes={unlockedBiomes} onResetProgress={resetProgress} />
         )}
-
 
         {showInfoModal && (
           <div className="menu-settings-backdrop" onClick={() => setShowInfoModal(false)}>

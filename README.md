@@ -4,6 +4,8 @@
 
 **Minere moedas. Desvie das bombas. Encontre a saída.**
 
+Versão **0.4.0** · ArchangelSoft
+
 Jogo isométrico de mineração e risco — cada rocha esconde uma moeda, uma
 relíquia, uma bomba ou a saída da caverna.
 
@@ -26,24 +28,24 @@ relíquia, uma bomba ou a saída da caverna.
 
 ## Desafios de exploração
 
-A partir da cave 3, a saída exige escavação. Sempre existe uma rota sem bombas;
+A partir da cave 3, a saída normalmente exige escavação. Sempre existe uma rota sem bombas;
 as duas primeiras caves mantêm um corredor aberto para aprendizado.
 
 - Marcas amarelas indicam bombas especiais: `!$` saqueia até 12 moedas (10%),
   `!⛏` exige dois golpes extras nas próximas três rochas manuais e `!2`/`!3`
   causa dois/três pontos de dano. Saque e desgaste também causam um de dano.
-- Marcas verdes indicam um obstáculo opcional próprio do bioma. O primeiro
+- Marcas verdes indicam obstáculos opcionais próprios do bioma. O primeiro
   toque explica custos e benefícios, sem escavar. Você pode seguir outro caminho.
-- A mochila tem oito espaços compartilhados entre utilitários. Saves antigos
+- A mochila começa com três espaços compartilhados e chega a seis com melhorias. Saves antigos
   preservam inventários maiores; use ou venda itens antes de adquirir outros.
-- Relíquias e melhorias adquiridas são preservadas. Efeitos de desgaste acabam
+- Relíquias, melhorias de relíquias e cartas fixas são preservadas. Efeitos de desgaste acabam
   após três rochas ou ao trocar de cave. A quebra bônus não aciona desafios opcionais.
 
 Veja a curva, custos e limites em [Balanceamento da exploração](docs/gameplay-balance.md).
 
 ## O que é
 
-Um jogo de **exposição e risco**, na pegada de minesweeper mas em 3D isométrico.
+Um jogo de **exposição e risco**, na pegada de minesweeper com visual 2D isométrico.
 Você começa numa borda da caverna e só pode quebrar rochas que já tocam uma área
 aberta. Cada rocha quebrada pode revelar:
 
@@ -51,7 +53,7 @@ aberta. Cada rocha quebrada pode revelar:
 | --- | --- |
 | 🪙 Moeda | +1 moeda (chance de bônus com a melhoria de garimpo) |
 | 💣 Bomba | **-1 de vida**. Chegar a zero encerra a run |
-| 🔮 Relíquia | Uma por bioma, Guardada na coleção |
+| 🔮 Relíquia | Uma a três por cave; saldo para melhorias e registro na coleção |
 | 🕳️ Saída | Encerra a cave e libera a próxima |
 | 🪨 Nada | Só pedra e poeira |
 
@@ -69,11 +71,10 @@ mesmo jogo, do menu à última cave.
    descobre qual — e na hora pode escolher entre sair ou continuar garimpando.
 3. **Leia o risco.** O contador 💣 no HUD mostra quantas bombas ainda restam na
    cave. Ele só desce quando você quebra uma.
-4. **Melhore a cada cave.** Entre caves você sorteia 1 de 3 melhorias e pode
-   pagar moedas para trocar as opções.
+4. **Melhore a cada cave.** Entre caves, escolha 1 de 3 melhorias temporárias ou, ao concluir um bioma, 1 de 4 melhorias fixas. É possível trocar as opções pagando moedas.
 
 Morrer não zera a run: você volta ao **início do bioma atual** e mantém moedas,
-objetivos e relíquias. Só as melhorias são perdidas.
+objetivos, relíquias, melhorias compradas com relíquias e cartas fixas. As cartas temporárias retornam ao piso fixo.
 
 ## Controle
 
@@ -124,8 +125,7 @@ multiplicadores próprios de moeda e bomba.
 A Galeria de Vento é o alívio no meio da progressão: mais moedas e menos bombas
 que qualquer outra. A Câmara de Cristal é o oposto, e é a mais cara do jogo.
 
-Cada mapa é gerado do zero: tamanho, densidade de bombas, decoração, resistência
-das rochas e posição da saída mudam por cave.
+Cada mapa é gerado do zero. Desde a cave 3, quatro perfis alternam: túneis estreitos, galerias abertas, veios de moedas e câmaras laterais. As câmaras podem oferecer dois obstáculos opcionais. A curva de resistência, a rota segura e as relíquias continuam preservadas.
 
 ### Melhorias
 
@@ -133,12 +133,28 @@ Seis trilhas sorteadas a cada cave concluída:
 
 | Trilha | Efeito |
 | --- | --- |
-| ⛏️ Picareta | −1 clique por rocha (até 5 níveis) |
+| ⛏️ Picareta | −1 clique por rocha (até 6 níveis de carta) |
 | 🛡️ Vitalidade | +1 vida máxima |
 | 🪙 Moedas | chance de coletar moedas extras |
 | 🪨 Rochas | chance de quebrar uma rocha extra em cascata |
 | 🎒 Utilitário | chance de dropar um consumível ao quebrar |
 | 💣 Bombas | chance de revelar uma bomba escondida |
+
+### Melhorias permanentes de relíquias
+
+| Melhoria | Nível 1 | Nível 2 | Nível 3 |
+| --- | ---: | ---: | ---: |
+| Vitalidade | 3 | 6 | 10 |
+| Picareta | 4 | 6 | 9 |
+| Poção de Vida | 3 | 4 | 6 |
+| Revelar Bombas | 3 | 4 | 6 |
+| Mochila | 3 | 5 | 7 |
+| Caminho Seguro | 4 | 5 | 7 |
+
+Total: 95 relíquias. Cada cave tem 1 (40%), 2 (50%) ou 3 (10%) relíquias; a
+expectativa nas 60 caves é de 102 se todas forem coletadas. As relíquias
+coletadas não reaparecem. O ajuste de preços não altera níveis comprados nem
+saldos de saves existentes e não concede reembolso retroativo.
 
 ### Utilitários
 
@@ -206,21 +222,12 @@ um nome resolvido no carregamento ficaria preso no idioma de quem abriu o jogo.
 
 ## Imagens e peso do pacote
 
-O pacote de assets tem 26 MB em disco, mas o boot baixa 9,7 MB. A diferença é
-carregamento por bioma: os seis fundos 4K (17,3 MB) e as seis entradas de caverna
-(2,3 MB) só vêm quando o jogador entra naquele bioma. O primeiro — Mina Solar —
-entra no boot, porque é a caverna da tela de título.
-
-| | tamanho |
-| --- | --- |
-| boot (primeira visita) | 9,7 MB |
-| por bioma, sob demanda | 16,3 MB (5 fundos + 5 entradas) |
-| total em disco | 26,0 MB |
-
-Enquanto o fundo do bioma não chega, o renderizador pinta a cor do bioma no
-lugar. A alternativa é o sprite cair no placeholder de textura ausente do Phaser
-— a caixa preta com X verde — e um retângulo da cor da caverna por meio segundo é
-melhor.
+O pacote inclui texturas, fundos, entradas, fontes e cenas narrativas.
+Os seis atlas de chão, rochas, fundos e entradas são carregados no boot para
+evitar falhas de textura ao trocar de bioma. As fontes e o restante da arte
+são servidos localmente, sem depender de serviços externos. A redução do tempo
+de boot continua sendo uma meta de performance; medições antigas de tamanho
+não representam a versão atual.
 
 ### Fatiando a arte
 
@@ -425,8 +432,7 @@ Detalhes que não são óbvios:
   diferente — Mina Solar é terra batida, Gruta de Gelo é neve, Profundezas Rubras
   é rocha vulcânica e Ruínas é pedra lavrada. As luminâncias são
   deliberadamente diferentes (gelo 187, brasa 60), senão o chão só mudaria de
-  matiz. O BootScene carrega os quatro atlas e o jogo baixa só o do bioma atual,
-  então o custo por jogador é o de um.
+  matiz. O BootScene carrega os seis atlas para que a troca de bioma não dependa de carga assíncrona.
 - **O domínio do ruído é girado ~20°.** Os eixos de (colf, rowf) são os eixos da
   célula, então qualquer octave de frequência inteira produziria um desenho que
   se repete a cada célula.
@@ -455,25 +461,37 @@ contra o salto dentro das células. Hoje a razão é **0,23**.
 
 ```
 src/
-  App.jsx                    interface React e ponte com o jogo
+  App.jsx                    coordenação React e ponte com o jogo
+  ui/                        HUD, loja e configurações isolados
   game/
     createGame.js            instância do Phaser + resize responsivo
     config.js                métricas do tile isométrico
     progression.js           biomas, relíquias e objetivos (dados puros)
     scenes/BootScene.js      carregamento das texturas
     scenes/CaveScene.js      render isométrico, input e regras da run
+    scenes/caveEffects.js    efeitos visuais de escavação e recompensas
     systems/mapGenerator.js  geração procedural da cave
+    systems/expeditions.js   perfis de exploração
     systems/helpers.js       alcançabilidade, vizinhos e rota segura
+desktop/                     distribuição Electron
+mobile/                      distribuição Capacitor
 docs/                        landing page do GitHub Pages
 ```
 
 O React e o Phaser conversam por eventos de janela, e o estado da run tem um
 dono só: a `CaveScene`. Detalhes em [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Distribuição nativa
+
+Os projetos Electron (Windows, Linux e macOS) e Capacitor (Android e iOS)
+reutilizam o mesmo build. Veja [Distribuição nativa](docs/native-builds.md) para
+gerar os pacotes, instalar APK de teste e preparar as lojas. Os builds
+automatizados geram pacotes de teste; não são releases assinados ou enviados às lojas.
+
 ## Roadmap
 
 - **Áudio** e feedback sonoro nas quebras
-- **Save completo** da run entre sessões
+- Sincronização de saves entre dispositivos e plataformas (atualmente locais)
 - **Inimigos** e eventos aleatórios por cave
 - **Modo diário** com semente fixa e leaderboard
 - Mais biomas

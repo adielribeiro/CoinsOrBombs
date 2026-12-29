@@ -1,0 +1,80 @@
+name: Native builds
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'desktop/**'
+      - 'mobile/**'
+      - 'package*.json'
+      - 'index.html'
+      - 'vite.config.js'
+      - '.github/workflows/native.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix desktop
+      - run: npm audit --prefix desktop --audit-level=high
+      - run: npm run package --prefix desktop
+      - name: Archive Windows package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path desktop/release/CoinsOrBombs-* -DestinationPath desktop/release/CoinsOrBombs-Windows.zip
+      - name: Archive Unix package preserving permissions
+        if: runner.os != 'Windows'
+        run: cd desktop/release && tar -czf CoinsOrBombs-${{ runner.os }}.tar.gz CoinsOrBombs-*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CoinsOrBombs-${{ matrix.os }}
+          path: |
+            desktop/release/*.zip
+            desktop/release/*.tar.gz
+          if-no-files-found: error
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npm ci --prefix mobile
+      - run: npm audit --prefix mobile --audit-level=high
+      - run: npm run android --prefix mobile
+      - run: sdkmanager "platforms;android-37"
+      - run: ./gradlew assembleDebug
+        working-directory: mobile/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CoinsOrBombs-Android-debug
+          path: mobile/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

@@ -38,18 +38,16 @@ import { aplicarEfeitosDasMelhorias } from '../src/game/progression.js';
 /** Os custos pedidos, escritos à mão de propósito. */
 const CUSTOS_PEDIDOS = {
   health: [3, 6, 10],
-  pickaxe: [4, 8, 15],
-  lifePotion: [10, 15, 20],
-  revealBomb: [10, 15, 20],
-  safePath: [10, 15, 20],
-  // A mochila: 190 relíquias contra 181 de todas as outras somadas. E o espaço é o
-  // único atributo que não se recupera ao usar — vida e picareta voltam.
-  capacidade: [50, 60, 80]
+  pickaxe: [4, 6, 9],
+  lifePotion: [3, 4, 6],
+  revealBomb: [3, 4, 6],
+  safePath: [4, 5, 7],
+  capacidade: [3, 5, 7]
 };
 
 // --- a configuração --------------------------------------------------------
 
-test('as cinco melhorias têm os custos pedidos, na ordem', () => {
+test('as seis melhorias têm os custos balanceados, na ordem', () => {
   for (const [id, custos] of Object.entries(CUSTOS_PEDIDOS)) {
     assert.deepEqual(
       UPGRADES[id].costs,
@@ -419,4 +417,9 @@ test('o mapa por campo aponta para a mesma configuracao', () => {
     assert.equal(UPGRADE_POR_CAMPO[config.field], config, `${id}: o mapa por campo nao bate`);
     assert.equal(nivelMaximo(id), config.maxLevel, `${id}: o máximo`);
   }
+});
+test('o catálogo completo custa 95 relíquias, abaixo das 102 esperadas em 60 caves', () => {
+  const custos = Object.values(UPGRADES).flatMap(upgrade => upgrade.costs);
+  assert.equal(custos.reduce((sum, custo) => sum + custo, 0), 95);
+  assert.ok(custos.every(custo => custo > 0));
 });

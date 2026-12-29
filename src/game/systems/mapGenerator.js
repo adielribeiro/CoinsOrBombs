@@ -1,3 +1,4 @@
+import { coinChanceForRow, getExpeditionProfile } from './expeditions.js';
 import { decorateChallenges } from '../challenges.js';
 import { BIOMES, createRelicContent, getBiomeForCave, getBiomeProgress } from '../progression.js';
 import { getRockVariantCount } from '../rocks.js';
@@ -301,6 +302,7 @@ function ensureExitReachable(mapData) {
 
     if (tile.type === 'rock' && !tile.isHiddenExit) {
       tile.type = 'floor';
+      tile.hiddenContent = 'empty';
       tile.walkable = true;
       tile.revealed = true;
       tile.hp = 0;
@@ -507,7 +509,8 @@ export function generateMap(cave, pickaxePower = 1, coinLuck = 0, reliquiasResta
   // que é expressa em fracção de rocha e não em valor absoluto.
   const { localCave } = getBiomeProgress(cave);
   const { width, height } = getMapSize(cave);
-  const entryRow = Math.floor(height / 2);
+  const expedition = getExpeditionProfile(cave);
+  const entryRow = Math.floor(height / 2) + expedition.entryOffset;
 
   const entry = { col: 0, row: entryRow };
   const exit = pickHiddenExitPosition(width, height, entry);
@@ -556,6 +559,8 @@ export function generateMap(cave, pickaxePower = 1, coinLuck = 0, reliquiasResta
 
   const baseCoinChance = 0.2 + localCave * 0.012 + coinLuck;
   const coinChance = Math.min(0.48, baseCoinChance * biome.coinMultiplier);
+  const veinRow = 1 + Math.floor(Math.random() * (height - 2));
+  let pockets = expedition.pockets;
 
   for (let row = 0; row < height; row += 1) {
     for (let col = 0; col < width; col += 1) {
@@ -568,7 +573,7 @@ export function generateMap(cave, pickaxePower = 1, coinLuck = 0, reliquiasResta
         pathTiles.has(key) &&
         !protectedExitSides.has(key) &&
         !tile.isHiddenExit &&
-        Math.random() < 0.18
+        Math.random() < expedition.openChance
       ) {
         tile.type = 'floor';
         tile.walkable = true;
@@ -576,8 +581,21 @@ export function generateMap(cave, pickaxePower = 1, coinLuck = 0, reliquiasResta
         tile.hp = 0;
       }
 
-      if (!tile.isHiddenExit) {
-        tile.hiddenContent = Math.random() < coinChance ? 'coin' : 'empty';
+      // Câmaras laterais quebram a silhueta do corredor. Nunca abrem uma
+      // saída nem seus vizinhos; o orçamento mantém o mapa denso e legível.
+      if (pockets > 0 && tile.type === 'rock' && !tile.isHiddenExit &&
+          !protectedExitSides.has(key) && !pathTiles.has(key) &&
+          getNeighbors4(col, row, width, height).some(n => pathTiles.has(`${n.col},${n.row}`)) &&
+          Math.random() < .22) {
+        tile.type = 'floor';
+        tile.walkable = true;
+        tile.revealed = true;
+        tile.hp = 0;
+        pockets -= 1;
+      }
+      if (tile.type === 'rock' && !tile.isHiddenExit) {
+        tile.hiddenContent = Math.random() < coinChanceForRow(coinChance, expedition, row, height, veinRow)
+          ? 'coin' : 'empty';
       }
     }
   }
@@ -619,7 +637,8 @@ export function generateMap(cave, pickaxePower = 1, coinLuck = 0, reliquiasResta
     exit,
     tiles,
     biome,
-    localCave
+    localCave,
+    expedition: expedition.id
   };
 
   // Nas duas caves de aprendizado, mantenha o corredor aberto. Depois basta
@@ -637,7 +656,7 @@ export function generateMap(cave, pickaxePower = 1, coinLuck = 0, reliquiasResta
   // pedra que a garantia abrisse. Com "toda cave tem relíquia" vira caso comum, e o
   // resultado é a pessoa numa cave de 3 relíquias que só consegue achar 2.
   posicionaReliquias(mapData, biome.relicId, reliquiasRestantes);
-  decorateChallenges(mapData, cave, findSafeRoute(mapData));
+  decorateChallenges(mapData, cave, findSafeRoute(mapData), Math.random, expedition.challenges);
 
   return mapData;
 }

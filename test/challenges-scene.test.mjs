@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import * as challenges from '../src/game/challenges.js';
+import { nivelDe } from '../src/game/melhorias.js';
 import * as progression from '../src/game/progression.js';
 import * as helpers from '../src/game/systems/helpers.js';
 import * as config from '../src/game/config.js';
@@ -14,7 +15,7 @@ const source = (await readFile(new URL('../src/game/scenes/CaveScene.js', import
   .replace(/^import[\s\S]*?from\s+['"][^'"]+['"];\s*/gm, '')
   .replace(/^export /gm, '');
 const CaveScene = vm.runInNewContext(`${source}\nCaveScene`, {
-  ...challenges, ...progression, ...helpers, ...config, t,
+  ...challenges, ...progression, ...helpers, ...config, t, nivelDe,
   Phaser: { Scene: class {}, Utils: { Array: { Shuffle: list => list, GetRandom: list => list[0] } } }
 });
 function visual() {
@@ -132,4 +133,15 @@ test('cena: inventário lotado impede drops sem apagar itens', () => {
   assert.equal(s.tryCollectRandomUtility(), null);
   assert.equal(s.metaState.utilities.safePath, 8);
   assert.equal(s.metaState.utilities.lifePotion, 2);
+});
+
+test('cena: mochila melhorada permite drops até sua capacidade real', () => {
+  const s = scene();
+  s.metaState.utilityDropChance = 1;
+  s.metaState.melhoriaCapacidade = 2;
+  s.metaState.utilities = { safePath: 2, lifePotion: 1, revealBomb: 0 };
+  assert.equal(s.tryCollectRandomUtility(), 'utility.lifePotion.name');
+  assert.equal(s.tryCollectRandomUtility(), 'utility.lifePotion.name');
+  assert.equal(s.tryCollectRandomUtility(), null);
+  assert.equal(challenges.utilityCount(s.metaState.utilities), 5);
 });

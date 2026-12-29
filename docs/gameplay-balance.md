@@ -1,4 +1,4 @@
-# Exploração, dificuldade e economia — 08/10/2026
+# Exploração, dificuldade e economia — 29/12/2026 · v0.4.0
 
 ## Diagnóstico e decisões
 
@@ -52,7 +52,7 @@ Marcadores usam texto e cor e são desenhados depois das rochas para não ficar 
 
 ## Obstáculos opcionais dos biomas
 
-No máximo um por cave, a partir da 4, se houver uma rocha vazia fora da rota segura.
+A partir da cave 4, normalmente um por cave; em câmaras laterais, até dois, se houver rochas vazias fora da rota segura.
 Nunca substitui saída, moeda, bomba ou relíquia. Nenhuma dessas recompensas adiciona
 relíquias ou altera o registro que impede coletá-las repetidamente na mesma cave.
 
@@ -73,14 +73,26 @@ no bioma Rubro, trocar vida por moedas só compensa com margem para sobreviver.
 
 ## Economia e compatibilidade
 
-Oito espaços compartilhados entre cura, detecção e Caminho Seguro. Compras e drops
+Três espaços iniciais compartilhados entre cura, detecção e Caminho Seguro; até seis com a melhoria de mochila. Compras e drops
 respeitam o mesmo limite; usar ou vender libera espaço. Inventários antigos acima
 do limite são carregados integralmente e seguem utilizáveis, mas não recebem novos
 itens enquanto estiverem cheios. Nenhuma migração ou renomeação de campo de save.
 
-Preços, chances das melhorias, moedas comuns, saldo de relíquias, distribuição de
-1–3 relíquias e regras de morte/progressão permanecem. As descrições das cartas de
-moedas e de quebra exibiam 1% por nível, mas aplicavam 10%; só o texto foi corrigido.
+Os custos permanentes foram ajustados para 95 relíquias no catálogo completo
+(antes 371). A distribuição por cave continua 40% para 1, 50% para 2 e 10% para
+3: expectativa de 102 em 60 caves se todas forem coletadas. Níveis e saldos
+existentes são preservados; não há reembolso retroativo. O registro impede
+recoleta infinita após morte. Não há alteração nas chances das cartas nem na
+curva base de bombas.
+
+## Perfis de exploração
+
+A cada cave após o tutorial, alternam-se quatro perfis em sequência deslocada
+por bioma. Túneis têm menos piso aberto; galerias têm mais; veios concentram
+moedas em uma faixa sem aumentar a média teórica; câmaras laterais abrem até
+três bolsões e podem conter dois obstáculos opcionais. A entrada varia entre
+algumas linhas, sem alterar dimensões máximas, dificuldade base ou a garantia
+de rota escavável. Nenhum texto adicional foi colocado nos menus.
 
 ## Validação e próximos ajustes
 
@@ -92,6 +104,6 @@ Build do Pages e auditoria de dependências são executados antes de publicar.
 A prévia local no navegador não ficou disponível neste ambiente. A validação visual
 completa em dispositivos reais e a calibração de diversão exigem playtests.
 A prioridade é observar: rochas quebradas até a saída, consumo de cada utilitário,
-mortes por bioma, saldo de moedas e frequência de escolha dos obstáculos. Oito vagas,
+mortes por bioma, saldo de moedas e frequência de escolha dos obstáculos. A capacidade da mochila,
 os custos opcionais e a frequência de variantes são valores iniciais ajustáveis.
 Os testes garantem invariantes; não provam que a campanha inteira está divertida.

@@ -1,3 +1,4 @@
+import * as caveEffects from './caveEffects.js';
 import { rumble } from '../../archPad.js';
 import {
   ENVIRONMENTS,
@@ -7,6 +8,7 @@ import {
   canExcavateEnvironment,
   deveTentarRevelar,
   hasUtilitySpace,
+  capacidadeDeUtilitarios,
   saldoDepoisDaRevelacao
 } from '../challenges.js';
 import Phaser from 'phaser';
@@ -1969,79 +1971,15 @@ export class CaveScene extends Phaser.Scene {
 
   /** Quantos cliques faltam, sobre a própria rocha, em vez de no log. */
   showDamageCount(tile) {
-    if (this.reducedMotion || !this.origin) return;
-
-    const { tileWidth, tileHeight } = this.renderMetrics;
-    const point = toIso(tile.col, tile.row, this.origin.x, this.origin.y, tileWidth, tileHeight);
-
-    const label = this.add
-      .text(point.x, point.y - tileHeight * 0.86, `-${tile.hp}`, {
-        fontSize: this.getMarkerFontSize(15),
-        color: '#ffe3bd',
-        fontStyle: 'bold',
-        stroke: '#4a2a00',
-        strokeThickness: this.renderMetrics.isMobileLandscape ? 3 : 4
-      })
-      .setOrigin(0.5);
-
-    this.tweens.add({
-      targets: label,
-      y: label.y - tileHeight * 0.45,
-      alpha: 0,
-      duration: 620,
-      ease: 'Cubic.easeOut',
-      onComplete: () => label.destroy()
-    });
+    return caveEffects.showDamageCount(this, tile);
   }
 
   flashRockHit(tile) {
-    const sprite = tile.sprite;
-
-    if (!sprite?.active) return;
-
-    sprite.setTint(0xffd39d);
-
-    this.tweens.add({
-      targets: sprite,
-      scaleX: sprite.scaleX * 1.12,
-      scaleY: sprite.scaleY * 0.88,
-      duration: 90,
-      yoyo: true,
-      ease: 'Quad.easeOut',
-      onComplete: () => {
-        if (!sprite.active) return;
-
-        if (this.hoveredRockTile === tile) {
-          this.setHoveredRock(tile);
-        } else {
-          this.applyRockBaseTint(tile);
-        }
-      }
-    });
+    return caveEffects.flashRockHit(this, tile);
   }
 
   spawnBreakDebris(tile, point) {
-    if (this.reducedMotion) return;
-
-    const { tileWidth } = this.renderMetrics;
-
-    for (let i = 0; i < 5; i += 1) {
-      const chunk = this.add
-        .image(point.x + Phaser.Math.Between(-10, 10), point.y - Phaser.Math.Between(4, 22), 'deco_rubble')
-        .setDisplaySize(tileWidth * 0.18, tileWidth * 0.18)
-        .setAlpha(0.9);
-
-      this.tweens.add({
-        targets: chunk,
-        x: chunk.x + Phaser.Math.Between(-34, 34),
-        y: chunk.y + Phaser.Math.Between(10, 34),
-        angle: Phaser.Math.Between(-180, 180),
-        alpha: 0,
-        duration: Phaser.Math.Between(320, 520),
-        ease: 'Quad.easeOut',
-        onComplete: () => chunk.destroy()
-      });
-    }
+    return caveEffects.spawnBreakDebris(this, tile, point);
   }
 
   resolveBrokenRock(tile, isBonus = false) {
@@ -2306,126 +2244,15 @@ export class CaveScene extends Phaser.Scene {
   }
 
   showUtilityFoundEffect(rewardPos, reward) {
-    const { tileWidth, tileHeight } = this.renderMetrics;
-
-    const glow = this.add.circle(
-      rewardPos.x,
-      rewardPos.y - tileHeight * 0.62,
-      Math.max(10, tileWidth * 0.17),
-      0x7ee6ff,
-      0.24
-    );
-    glow.setDepth(rewardPos.y + 18);
-    this.objectLayer.add(glow);
-
-    const chip = this.add.circle(
-      rewardPos.x,
-      rewardPos.y - tileHeight * 0.72,
-      Math.max(8, tileWidth * 0.115),
-      0x7ee6ff,
-      1
-    );
-    chip.setStrokeStyle(3, 0xe7fbff, 0.96);
-    chip.setDepth(rewardPos.y + 20);
-    this.objectLayer.add(chip);
-
-    const icon = this.add.text(rewardPos.x, rewardPos.y - tileHeight * 0.72, reward.icon, {
-      fontSize: this.getMarkerFontSize(16),
-      color: '#062430',
-      fontStyle: 'bold'
-    }).setOrigin(0.5);
-    icon.setDepth(rewardPos.y + 21);
-    this.objectLayer.add(icon);
-
-    const utilityValue = this.add.text(
-      rewardPos.x,
-      rewardPos.y - tileHeight * 0.96,
-      t('msg.utilityReward'),
-      {
-        fontSize: this.getMarkerFontSize(16),
-        color: '#dffbff',
-        fontStyle: 'bold',
-        stroke: '#0a4d5d',
-        strokeThickness: this.renderMetrics.isMobileLandscape ? 3 : 4
-      }
-    ).setOrigin(0.5);
-    utilityValue.setDepth(rewardPos.y + 21);
-    this.objectLayer.add(utilityValue);
-
-    this.tweens.add({
-      targets: [glow, chip, icon, utilityValue],
-      y: `-=${Math.round(tileHeight * 0.95)}`,
-      alpha: 0,
-      duration: 900,
-      ease: 'Cubic.easeOut',
-      onComplete: () => {
-        glow.destroy();
-        chip.destroy();
-        icon.destroy();
-        utilityValue.destroy();
-      }
-    });
+    return caveEffects.showUtilityFoundEffect(this, rewardPos, reward);
   }
 
   showRelicFoundEffect(rewardPos, relic) {
-    const { tileWidth, tileHeight } = this.renderMetrics;
-
-    const glow = this.add.circle(
-      rewardPos.x,
-      rewardPos.y - tileHeight * 0.62,
-      Math.max(12, tileWidth * 0.2),
-      0xf3c15c,
-      0.3
-    );
-    glow.setDepth(rewardPos.y + 18);
-    this.objectLayer.add(glow);
-
-    const core = this.add.circle(
-      rewardPos.x,
-      rewardPos.y - tileHeight * 0.72,
-      Math.max(9, tileWidth * 0.12),
-      0xffe09b,
-      1
-    );
-    core.setStrokeStyle(3, 0xfff7d2, 0.95);
-    core.setDepth(rewardPos.y + 20);
-    this.objectLayer.add(core);
-
-    const icon = this.add.text(rewardPos.x, rewardPos.y - tileHeight * 0.74, relic.icon, {
-      fontSize: this.getMarkerFontSize(16),
-      color: '#3c2400',
-      fontStyle: 'bold'
-    }).setOrigin(0.5);
-    icon.setDepth(rewardPos.y + 21);
-    this.objectLayer.add(icon);
-
-    const label = this.add.text(rewardPos.x, rewardPos.y - tileHeight * 1.02, t(relic.nameKey), {
-      fontSize: this.getMarkerFontSize(14),
-      color: '#fff1c5',
-      fontStyle: 'bold',
-      stroke: '#6d4400',
-      strokeThickness: this.renderMetrics.isMobileLandscape ? 3 : 4
-    }).setOrigin(0.5);
-    label.setDepth(rewardPos.y + 21);
-    this.objectLayer.add(label);
-
-    this.tweens.add({
-      targets: [glow, core, icon, label],
-      y: `-=${Math.round(tileHeight * 0.95)}`,
-      alpha: 0,
-      duration: 1000,
-      ease: 'Cubic.easeOut',
-      onComplete: () => {
-        glow.destroy();
-        core.destroy();
-        icon.destroy();
-        label.destroy();
-      }
-    });
+    return caveEffects.showRelicFoundEffect(this, rewardPos, relic);
   }
 
   tryCollectRandomUtility(rewardPos = null) {
-    if (!hasUtilitySpace(this.metaState.utilities)) return null;
+    if (!hasUtilitySpace(this.metaState.utilities, capacidadeDeUtilitarios(nivelDe(this.metaState, 'capacidade')))) return null;
     const chance = this.metaState.utilityDropChance ?? 0;
 
     if (chance <= 0 || Math.random() >= chance) {

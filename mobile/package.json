@@ -1,0 +1,17 @@
+{
+  "name": "coinsorbombs-mobile",
+  "version": "0.4.0",
+  "private": true,
+  "scripts": {
+    "android": "node prepare.mjs android",
+    "ios": "node prepare.mjs ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/ios": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}

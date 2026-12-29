@@ -6,6 +6,7 @@ import { applyEnvironmentReward, bombEffect, canExcavateEnvironment, chooseBombV
   specialBombChance,
   utilityCount } from '../src/game/challenges.js';
 import { isRelicContent } from '../src/game/progression.js';
+import { getExpeditionProfile } from '../src/game/systems/expeditions.js';
 import { generateMap } from '../src/game/systems/mapGenerator.js';
 import { findSafeRoute, isFrontierRock } from '../src/game/systems/helpers.js';
 import { estadoInicial, hidratarEstado, partePersistente } from '../src/game/saves.js';
@@ -67,7 +68,7 @@ test('obstáculos opcionais cobram uma vez, preservam a última vida e respeitam
   assert.equal(state.hp, 2, 'função pura não altera estado de entrada');
 });
 
-test('60 caves: rota preservada, relíquias intactas e no máximo um desafio opcional', () => {
+test('60 caves: rota preservada, relíquias intactas e limite de desafios por perfil', () => {
   for (let cave = 1; cave <= 60; cave++) {
     for (let attempt = 0; attempt < 15; attempt++) {
       const map = generateMap(cave, 13, .064, 3);
@@ -75,7 +76,7 @@ test('60 caves: rota preservada, relíquias intactas e no máximo um desafio opc
       assert.ok(route);
       const tiles = map.tiles.flat();
       const challenges = tiles.filter(tile => tile.environment);
-      assert.ok(challenges.length <= 1);
+      assert.ok(challenges.length <= getExpeditionProfile(cave).challenges);
       if (cave < 4) assert.equal(challenges.length, 0);
       for (const tile of challenges) {
         assert.ok(ENVIRONMENTS[tile.environment]);

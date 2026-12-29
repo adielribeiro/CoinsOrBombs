@@ -33,7 +33,7 @@
  */
 
 /**
- * A configuração das cinco melhorias.
+ * A configuração das seis melhorias.
  *
  * Centralizada de propósito: um custo escrito na tela e outro escrito na regra divergem
  * no primeiro ajuste, e a pessoa paga o preço errado sem nenhum aviso. Aqui o custo é
@@ -70,7 +70,7 @@ export const UPGRADES = {
     id: 'pickaxe',
     field: 'melhoriaPickaxe',
     icon: '⛏️',
-    costs: [4, 8, 15],
+    costs: [4, 6, 9],
     maxLevel: 3,
     benefit: 'shop.upgrade.pickaxe.benefit'
   },
@@ -78,7 +78,7 @@ export const UPGRADES = {
     id: 'lifePotion',
     field: 'melhoriaLifePotion',
     icon: '❤️',
-    costs: [10, 15, 20],
+    costs: [3, 4, 6],
     maxLevel: 3,
     benefit: 'shop.upgrade.lifePotion.benefit'
   },
@@ -86,7 +86,7 @@ export const UPGRADES = {
     id: 'revealBomb',
     field: 'melhoriaRevealBomb',
     icon: '💣',
-    costs: [10, 15, 20],
+    costs: [3, 4, 6],
     maxLevel: 3,
     benefit: 'shop.upgrade.revealBomb.benefit'
   },
@@ -98,7 +98,7 @@ export const UPGRADES = {
      * melhorias diferentes e confusao na hora de escolher.
      */
     icon: '🧳',
-    costs: [50, 60, 80],
+    costs: [3, 5, 7],
     maxLevel: 3,
     benefit: 'shop.upgrade.capacidade.benefit'
   },
@@ -106,7 +106,7 @@ export const UPGRADES = {
     id: 'safePath',
     field: 'melhoriaSafePath',
     icon: '🧭',
-    costs: [10, 15, 20],
+    costs: [4, 5, 7],
     maxLevel: 3,
     benefits: [
       'shop.upgrade.safePath.b1',
@@ -280,7 +280,7 @@ export function niveisPorCampoDe(estado) {
   return saida;
 }
 
-/** As cinco melhorias, completadas com zero onde faltarem. */
+/** As seis melhorias, completadas com zero onde faltarem. */
 export function upgradesDe(estado) {
   const base = {};
 

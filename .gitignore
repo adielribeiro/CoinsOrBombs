@@ -29,3 +29,9 @@ __shot.html
 ground-preview.png
 biomes-preview.png
 props-preview.png
+
+# Native generated projects / packages
+desktop/game/
+desktop/release/
+mobile/android/
+mobile/ios/

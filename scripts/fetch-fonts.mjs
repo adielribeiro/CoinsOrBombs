@@ -78,7 +78,7 @@ ${faces
   font-style: normal;
   font-weight: ${f.weight};
   font-display: swap;
-  src: url('./fonts/${f.file}') format('woff2');
+  src: url('./${f.file}') format('woff2');
   unicode-range: ${f.range};
 }`
   )

@@ -115,7 +115,7 @@ export function bombMarker(variant, cave) {
   return variant === 'raider' ? '!$' : variant === 'erosion' ? '!⛏' : '';
 }
 
-// Uma escolha opcional por cave, fora da rota segura, nunca sobre relíquias.
+// Escolhas opcionais por cave, fora da rota segura, nunca sobre relíquias.
 // O custo é conhecido antes da escavação; nenhum evento depende de cronômetro.
 export const ENVIRONMENTS = {
   sunstone: { marker: '+$', extraHp: 2, coins: 3 },
@@ -142,7 +142,7 @@ export function applyEnvironmentReward(biomeId, state) {
 }
 
 /** Aplica após a rota segura e as relíquias: não quebra suas garantias. */
-export function decorateChallenges(mapData, cave, safeRoute, random = Math.random) {
+export function decorateChallenges(mapData, cave, safeRoute, random = Math.random, count = 1) {
   const protectedTiles = new Set(safeRoute.map(tile => `${tile.col},${tile.row}`));
   const candidates = [];
   for (const tile of mapData.tiles.flat()) {
@@ -150,8 +150,9 @@ export function decorateChallenges(mapData, cave, safeRoute, random = Math.rando
     if (tile.hiddenContent === 'bomb') tile.bombVariant = chooseBombVariant(cave, random);
     if (cave >= 4 && tile.hiddenContent === 'empty' && !protectedTiles.has(`${tile.col},${tile.row}`)) candidates.push(tile);
   }
-  if (candidates.length) {
-    const tile = candidates[Math.min(candidates.length - 1, Math.floor(random() * candidates.length))];
+  for (let placed = 0; placed < count && candidates.length; placed += 1) {
+    const index = Math.min(candidates.length - 1, Math.floor(random() * candidates.length));
+    const [tile] = candidates.splice(index, 1);
     tile.environment = mapData.biome.id;
     tile.hp += ENVIRONMENTS[tile.environment].extraHp;
   }

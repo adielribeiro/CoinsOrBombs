@@ -38,7 +38,7 @@ const raiz = fileURLToPath(new URL('../', import.meta.url));
 
 const IGNORAR = new Set(['node_modules', 'dist', '.git']);
 
-const EXTENSOES = ['.js', '.jsx', '.mjs', '.css', '.md', '.html'];
+const EXTENSOES = ['.js', '.jsx', '.mjs', '.cjs', '.css', '.md', '.html'];
 
 const FAIXAS = [
   { nome: 'kana', de: 0x3040, ate: 0x30ff },
@@ -90,7 +90,7 @@ async function varre(diretorio) {
 
     const caminho = join(diretorio, entrada);
     // Bundle gerado contém os dicionários traduzidos, não código-fonte autoral.
-    if (relative(raiz, caminho).replace(/\\/g, "/") === "docs/game") continue;
+    if (["docs/game", "desktop/game", "desktop/release", "mobile/android", "mobile/ios"].includes(relative(raiz, caminho).replace(/\\/g, "/"))) continue;
     const info = await stat(caminho);
 
     if (info.isDirectory()) {

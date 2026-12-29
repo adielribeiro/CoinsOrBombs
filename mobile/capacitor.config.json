@@ -1,0 +1,8 @@
+{
+  "appId": "com.archangelsoft.coinsorbombs",
+  "appName": "CoinsOrBombs",
+  "webDir": "../dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

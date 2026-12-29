@@ -1,0 +1,101 @@
+import React from "react";
+
+export default function GameHud({ t, hudRef, activeProgress, activeBiome, pulsingPill, gameState, saldoReliquias, utilityCatalog, selectedUtility, setSelectedUtility, useUtility }) {
+  return (
+            <div className="hud-bar" ref={hudRef}>
+              {/*
+                Rótulos curtos em vez de emoji: no HUD de console o número é
+                a informação e o texto curto diz o que é. Emoji brigava com
+                a grade do tracker e com a fonte nova.
+              */}
+              <div className="hud-cluster">
+                <div className="hud-pill">
+                  <span>{t('hud.cave')}</span>
+                  <strong>{activeProgress.label}</strong>
+                </div>
+
+                <div className="hud-pill hud-pill-wide">
+                  <span>{t('hud.biome')}</span>
+                  <strong>{t(activeBiome.nameKey)}</strong>
+                </div>
+              </div>
+
+              <div className="hud-cluster hud-cluster-vitals">
+                <div
+                  className={`hud-pill hud-pill-heart ${pulsingPill === 'heart' ? 'pulsing' : ''}`}
+                  title={t('hud.titleLife')}
+                >
+                  <span>{t('hud.hp')}</span>
+                  <strong>
+                    {gameState.hp}/{gameState.maxHp}
+                  </strong>
+                </div>
+
+                <div className="hud-pill" title={t('hud.titleCoins')}>
+                  <span>{t('hud.coins')}</span>
+                  <strong>{gameState.coins}</strong>
+                </div>
+
+                <div
+                  className={`hud-pill hud-pill-risk ${pulsingPill === 'risk' ? 'pulsing' : ''}`}
+                  title={t('hud.titleBombs')}
+                >
+                  <span>{t('hud.bombs')}</span>
+                  <strong>{gameState.bombsRemaining ?? 0}</strong>
+                </div>
+
+                {/* O saldo, e não a soma do catálogo. A soma responde "quantas relíquias
+                    diferentes eu já achei?", que é pergunta da tela de Informações; a HUD
+                    responde "quanto eu tenho pra gastar?", que é a pergunta de quem está no
+                    meio de uma run. Com as duas no mesmo lugar, a pessoa via "RELÍQUIAS 0"
+                    na HUD com 40 na loja. */}
+                <div className="hud-pill" title={t('hud.titleRelics')}>
+                  <span>{t('hud.relics')}</span>
+                  <strong>{saldoReliquias}</strong>
+                </div>
+
+                <div className="hud-pill" title={t('hud.titlePickaxe')}>
+                  <span>{t('hud.pickaxe')}</span>
+                  <strong>{gameState.pickaxeLevel}</strong>
+                </div>
+              </div>
+
+              <div className="utility-bar" role="group" aria-label={t('hud.utilitiesAria')}>
+                {utilityCatalog.map((utility) => {
+                  const count = gameState.utilities?.[utility.id] ?? 0;
+                  const isSelected = selectedUtility === utility.id;
+
+                  return (
+                    <div
+                      key={utility.id}
+                      className={`utility-slot ${isSelected ? 'selected' : ''} ${count > 0 ? 'has-item' : 'is-empty'}`}
+                      style={{ '--util-accent': utility.tone }}
+                    >
+                      <button
+                        className="utility-icon-btn"
+                        type="button"
+                        onClick={() => setSelectedUtility(isSelected ? null : utility.id)}
+                        disabled={count <= 0}
+                        aria-pressed={isSelected}
+                        aria-label={t('hud.utilityAria', { name: utility.name, count, description: utility.description })}
+                        title={t('hud.utilityTitle', { name: utility.name, count })}
+                      >
+                        <span className="utility-icon" aria-hidden="true">
+                          {utility.icon}
+                        </span>
+                        <span className="utility-count">x{count}</span>
+                      </button>
+
+                      {isSelected && count > 0 && (
+                        <button className="utility-use-btn" type="button" onClick={() => useUtility(utility.id)}>
+                          {t('hud.use')}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+  );
+}

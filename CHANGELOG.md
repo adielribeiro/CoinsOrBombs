@@ -3,7 +3,23 @@
 Formato basado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 Este projeto segue [SemVer](https://semver.org/lang/pt-BR/).
 
-## [Não publicado]
+## [0.4.0] — 2026-12-29
+
+### Adicionado
+- Quatro perfis de exploração alternados ao longo das 60 caves.
+- Projetos de distribuição Electron e Capacitor e builds nativos no GitHub Actions.
+
+### Alterado
+- Catálogo permanente: custo total de 95 relíquias (antes 371), mantendo os saves existentes.
+- HUD, loja, configurações e efeitos de escavação separados em módulos.
+- Versão exibida pelo jogo derivada do package.json.
+
+### Corrigido
+- Vite 7.3.8 e semver 6.3.2, eliminando os avisos da auditoria no momento da atualização.
+- Fontes locais com caminhos válidos em builds web e nativos.
+- Drops de utilitários respeitam o nível da mochila; pisos abertos no tutorial não escondem conteúdo inacessível.
+
+## Histórico de alterações anteriores
 
 ### Adicionado
 

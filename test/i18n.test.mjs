@@ -413,9 +413,9 @@ test('toda chave usada no código existe no dicionário', async () => {
   // não poder falhar em silêncio: se a análise estática parar de casar, o
   // caminho de chave errada deixa de ser testado e nada avisa. O número é
   // deliberadamente folgado — serve de rede, não de medição.
-  const MINIMO_DE_CHAVES = { 'App.jsx': 60, 'CaveScene.js': 15 };
+  const MINIMO_DE_CHAVES = { 'App.jsx': 60, 'CaveScene.js': 15, 'GameHud.jsx': 10, 'UtilityShop.jsx': 10, 'SettingsPanel.jsx': 8, 'caveEffects.js': 1 };
 
-  for (const arquivo of ['App.jsx', join('game', 'scenes', 'CaveScene.js')]) {
+  for (const arquivo of ['App.jsx', join('ui', 'GameHud.jsx'), join('ui', 'UtilityShop.jsx'), join('ui', 'SettingsPanel.jsx'), join('game', 'scenes', 'CaveScene.js'), join('game', 'scenes', 'caveEffects.js')]) {
     // O caminho vem com separador do sistema operacional, e a chave do mapa é o
     // nome do arquivo. Sem esta linha a comparação cai no piso genérico e o
     // `App.jsx` inteiro deixaria de ter teto próprio.
