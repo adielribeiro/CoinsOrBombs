@@ -6,6 +6,8 @@ export default {
   "tutorial.skip": "Saltar tutorial",
   "tutorial.coin": "Rompe la roca marcada para encontrar una moneda. Mina junto al suelo abierto.",
   "tutorial.bomb": "¡Cuidado! Las bombas quitan vida. Rompe la siguiente roca.",
+  "tutorial.health": "¡Perdiste vida! Si el HP llega a cero, vuelves a la primera cueva del bioma, pero conservas las monedas que te queden.",
+  "tutorial.utilitySource": "Encuentra objetos al minar con la mejora Utilidad o cómpralos en la tienda.",
   "tutorial.heal": "Selecciona la poción de vida para recuperarte.",
   "tutorial.reveal": "Selecciona Revelar bombas para descubrir un peligro oculto.",
   "tutorial.path": "Selecciona Camino seguro para encontrar una ruta sin bombas.",

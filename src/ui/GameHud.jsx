@@ -1,15 +1,20 @@
-import React from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import { TUTORIAL_STEPS, TUTORIAL_TOTAL_STEPS, tutorialStep } from "../game/tutorial.js";
 
-export default function GameHud({ t, hudRef, activeProgress, activeBiome, pulsingPill, gameState, saldoReliquias, utilityCatalog, selectedUtility, setSelectedUtility, useUtility, skipTutorial }) {
+export default function GameHud({ t, hudRef, activeProgress, activeBiome, pulsingPill, gameState, saldoReliquias, utilityCatalog, selectedUtility, setSelectedUtility, useUtility, skipTutorial, confirmTutorialStep }) {
   const step = tutorialStep(gameState.tutorialStep);
+  const explainHealth = step?.id === "health";
+  const vitalsRef = useRef(null);
+  useLayoutEffect(() => {
+    if (explainHealth && vitalsRef.current) vitalsRef.current.scrollLeft = 0;
+  }, [explainHealth]);
   const guidedUtility = step?.utility && utilityCatalog.find(utility => utility.id === step.utility);
   const useSelected = Boolean(guidedUtility && selectedUtility === guidedUtility.id);
   const guideText = step && (useSelected
     ? t("tutorial.useSelected")
     : t(`tutorial.${step.id}`));
   return (
-            <div className={`hud-bar ${step ? "hud-tutorial" : ""}`} ref={hudRef}>
+            <div className={`hud-bar ${step ? "hud-tutorial" : ""} ${explainHealth ? "hud-health-guide" : ""}`} ref={hudRef}>
               {/*
                 Rótulos curtos em vez de emoji: no HUD de console o número é
                 a informação e o texto curto diz o que é. Emoji brigava com
@@ -27,9 +32,9 @@ export default function GameHud({ t, hudRef, activeProgress, activeBiome, pulsin
                 </div>
               </div>
 
-              <div className="hud-cluster hud-cluster-vitals">
+              <div className="hud-cluster hud-cluster-vitals" ref={vitalsRef}>
                 <div
-                  className={`hud-pill hud-pill-heart ${pulsingPill === 'heart' ? 'pulsing' : ''}`}
+                  className={`hud-pill hud-pill-heart ${pulsingPill === 'heart' ? 'pulsing' : ''} ${explainHealth ? 'tutorial-hp-target tutorial-action' : ''}`}
                   title={t('hud.titleLife')}
                 >
                   <span>{t('hud.hp')}</span>
@@ -104,8 +109,8 @@ export default function GameHud({ t, hudRef, activeProgress, activeBiome, pulsin
                 })}
               </div>
               {step && (
-                <div className={`tutorial-guide-area ${guidedUtility ? "guide-utility" : "guide-map"}`}>
-                  <div className="tutorial-guide">
+                <div className={`tutorial-guide-area ${explainHealth ? "guide-health" : guidedUtility ? "guide-utility" : "guide-map"}`}>
+                  <div className="tutorial-guide" data-tutorial-guide={step.id}>
                     <div className="tutorial-guide-header">
                       <span className="tutorial-step">{t('tutorial.title')} · {TUTORIAL_STEPS.indexOf(step) + 1}/{TUTORIAL_TOTAL_STEPS}</span>
                       <button type="button" className="tutorial-skip" onClick={skipTutorial}>{t('tutorial.skip')}</button>
@@ -114,6 +119,14 @@ export default function GameHud({ t, hudRef, activeProgress, activeBiome, pulsin
                       {guidedUtility && !useSelected && <span className="tutorial-guide-utility-icon" aria-hidden="true">{guidedUtility.icon}</span>}
                       {guideText}
                     </p>
+                    {guidedUtility && (
+                      <p className="tutorial-guide-note">{t('tutorial.utilitySource')}</p>
+                    )}
+                    {explainHealth && (
+                      <button type="button" className="tutorial-continue" onClick={() => confirmTutorialStep(step.confirm)}>
+                        {t('pause.continue')}
+                      </button>
+                    )}
                   </div>
                 </div>
               )}

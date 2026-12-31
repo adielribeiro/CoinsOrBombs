@@ -42,6 +42,13 @@ test('etapas guiadas não aceitam ações fora da ordem e não entram no save', 
   assert.equal(tutorial.nextTutorialStep('coin', { utility: 'lifePotion' }), 'coin');
   assert.equal(tutorial.nextTutorialStep('coin', { tile: { col: 2, row: 1 } }), 'coin');
   assert.equal(tutorial.nextTutorialStep('coin', { tile: { col: 1, row: 1 } }), 'bomb');
+  assert.equal(tutorial.nextTutorialStep('bomb', { tile: { col: 2, row: 1 } }), 'health');
+  assert.equal(tutorial.nextTutorialStep('health', { utility: 'lifePotion' }), 'health');
+  assert.equal(tutorial.nextTutorialStep('health', { tile: { col: 3, row: 1 } }), 'health');
+  assert.equal(tutorial.nextTutorialStep('health', { confirm: 'other' }), 'health');
+  assert.equal(tutorial.nextTutorialStep('health'), 'health');
+  assert.equal(tutorial.nextTutorialStep('health', { confirm: 'health' }), 'heal');
+  assert.equal(tutorial.nextTutorialStep('heal', { confirm: 'health' }), 'heal');
   assert.equal(tutorial.nextTutorialStep('heal', { utility: 'safePath' }), 'heal');
   assert.equal(tutorial.nextTutorialStep('heal', { utility: 'lifePotion' }), 'reveal');
 });
@@ -60,6 +67,7 @@ test('cada etapa possui tradução nos dez idiomas', () => {
   for (const locale of LOCALES) {
     const translate = createTranslator(locale.id);
     assert.ok(!translate('tutorial.useSelected').includes('tutorial.useSelected'), locale.id);
+    assert.ok(!translate('tutorial.utilitySource').includes('tutorial.utilitySource'), locale.id);
     for (const step of tutorial.TUTORIAL_LOBBY_STEPS) {
       assert.ok(!translate('tutorial.' + step.key).includes('tutorial.' + step.key), locale.id);
     }
@@ -114,6 +122,18 @@ test('tutorial completo: moeda, dano, cura, revelação, rota, relíquia e saíd
   scene.handleTileClick(tile(2));
   assert.equal(scene.metaState.hp, 1);
   assert.equal(scene.metaState.bombsRemaining, 1);
+  assert.equal(scene.metaState.tutorialStep, 'health');
+  scene.handleUtilityUse('lifePotion');
+  scene.handleTileClick(tile(3));
+  scene.handleTutorialConfirm('wrong');
+  assert.equal(scene.metaState.tutorialStep, 'health');
+  assert.equal(scene.metaState.hp, 1);
+  assert.equal(scene.metaState.coins, 1);
+  assert.equal(scene.metaState.utilities.lifePotion, 1);
+  assert.equal(tile(3).hp, 2);
+  scene.handleTutorialConfirm('health');
+  assert.equal(scene.metaState.tutorialStep, 'heal');
+  scene.handleTutorialConfirm('health');
   assert.equal(scene.metaState.tutorialStep, 'heal');
   scene.handleUtilityUse('safePath');
   assert.equal(scene.metaState.utilities.safePath, 1);
@@ -177,7 +197,7 @@ test('seta e contorno seguem o alvo e são removidos ao passar para um utilitár
   assert.ok(killed.includes(firstArrow));
   assert.equal(scene.tutorialTargetArrow.x, 448);
   const secondArrow = scene.tutorialTargetArrow;
-  scene.metaState.tutorialStep = 'heal';
+  scene.metaState.tutorialStep = 'health';
   scene.renderTutorialTarget();
   assert.equal(scene.tutorialTargetArrow, null);
   assert.equal(scene.tutorialTargetMarker, null);
@@ -188,7 +208,7 @@ test('seta e contorno seguem o alvo e são removidos ao passar para um utilitár
 test('treino da loja avança na ordem e concede o crédito uma única vez', () => {
   const initial = { ...tutorial.createTutorialState(estadoInicial()), inLobby: true,
     tutorialStep: 'lobby', tutorialLobbyStep: 'reward', coins: 1, relics: 1 };
-  assert.equal(tutorial.TUTORIAL_TOTAL_STEPS, 15);
+  assert.equal(tutorial.TUTORIAL_TOTAL_STEPS, 16);
   assert.equal(tutorial.tutorialLobbyAllows(initial, 'finish'), false);
   assert.equal(tutorial.beginTutorialShop(initial, { coins: 10, relics: 3 }), initial);
   const chosen = tutorial.advanceTutorialLobby(initial, 'reward');

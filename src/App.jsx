@@ -1679,6 +1679,10 @@ export default function App() {
     else syncLocalState(nextState);
   };
 
+  const confirmTutorialStep = (step) => {
+    window.dispatchEvent(new CustomEvent('cob-tutorial-confirm', { detail: { step } }));
+  };
+
   const useUtility = (utilityId) => {
     if (gameState.inLobby) return;
     if ((gameState.utilities?.[utilityId] ?? 0) <= 0) return;
@@ -2829,7 +2833,7 @@ export default function App() {
         {showGameHud && <GameHud t={t} hudRef={hudRef} activeProgress={activeProgress}
           activeBiome={activeBiome} pulsingPill={pulsingPill} gameState={gameState}
           saldoReliquias={saldoReliquias} utilityCatalog={utilityCatalog}
-          selectedUtility={selectedUtility} setSelectedUtility={setSelectedUtility} useUtility={useUtility} skipTutorial={finishTutorial} />}
+          selectedUtility={selectedUtility} setSelectedUtility={setSelectedUtility} useUtility={useUtility} skipTutorial={finishTutorial} confirmTutorialStep={confirmTutorialStep} />}
 
         {/*
           Toast: não é log. Só aparece quando o jogador pediu uma ação que

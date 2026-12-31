@@ -269,6 +269,10 @@ export class CaveScene extends Phaser.Scene {
       this.handleUtilityUse(event.detail?.type);
     };
 
+    this.onTutorialConfirm = (event) => {
+      this.handleTutorialConfirm(event.detail?.step);
+    };
+
     this.onManualRestart = (event) => {
       this.metaState = {
         ...this.metaState,
@@ -540,6 +544,7 @@ export class CaveScene extends Phaser.Scene {
 
     window.addEventListener('cob-buy-utility', this.onExternalSync);
     window.addEventListener('cob-use-utility', this.onUtilityUse);
+    window.addEventListener('cob-tutorial-confirm', this.onTutorialConfirm);
     window.addEventListener('cob-restart-run', this.onManualRestart);
     window.addEventListener('cob-enter-cave', this.onEnterCave);
     window.addEventListener('cob-open-exit-lobby', this.onOpenExitLobby);
@@ -554,6 +559,7 @@ export class CaveScene extends Phaser.Scene {
     this.events.on('shutdown', () => {
       window.removeEventListener('cob-buy-utility', this.onExternalSync);
       window.removeEventListener('cob-use-utility', this.onUtilityUse);
+      window.removeEventListener('cob-tutorial-confirm', this.onTutorialConfirm);
       window.removeEventListener('cob-restart-run', this.onManualRestart);
       window.removeEventListener('cob-enter-cave', this.onEnterCave);
       window.removeEventListener('cob-open-exit-lobby', this.onOpenExitLobby);
@@ -1547,6 +1553,12 @@ export class CaveScene extends Phaser.Scene {
     if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       this.tweens.add({ targets: arrow, y: y - 5, duration: 650, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
     }
+  }
+
+  handleTutorialConfirm(step) {
+    if (this.metaState.inLobby || !step || tutorialStep(this.metaState.tutorialStep)?.confirm !== step) return;
+    this.advanceTutorial({ confirm: step });
+    this.syncUI();
   }
 
   advanceTutorial(action) {

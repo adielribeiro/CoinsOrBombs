@@ -3694,3 +3694,65 @@ button {
 }
 
 .tutorial-panel-guide p { color: #fff4da; font-weight: 600; }
+
+/* A lição de vida destaca o indicador real (não uma cópia do HP).
+   A área rolável recebe espaço interno para a seta não ser recortada. */
+.hud-health-guide .hud-cluster-vitals {
+  padding: 5px 5px 32px;
+  align-self: start;
+}
+.hud-health-guide .tutorial-hp-target {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 4px 7px;
+  border-radius: 4px;
+  outline: 2px solid #ffe5a0;
+  background: #392323;
+  box-shadow: inset 0 0 8px #f5ca6e40;
+}
+.hud-health-guide .hud-cluster-vitals .tutorial-hp-target:first-child {
+  padding-left: 7px;
+}
+.tutorial-hp-target.tutorial-action::after {
+  top: calc(100% + 3px);
+  width: 20px;
+  height: 22px;
+}
+.guide-health {
+  min-height: 0;
+  justify-content: center;
+  align-items: flex-start;
+  padding-bottom: 8px;
+}
+.tutorial-continue {
+  display: block;
+  margin: 10px 0 0 auto;
+  min-height: 32px;
+  padding: 5px 16px;
+  border: 1px solid #d7b66b;
+  border-radius: 4px;
+  background: #d7b66b;
+  color: #242018;
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.tutorial-continue:hover, .tutorial-continue:focus-visible {
+  background: #ffe5a0;
+  outline: 2px solid #fff4da;
+  outline-offset: 2px;
+}
+.tutorial-guide .tutorial-guide-note {
+  margin-top: 7px;
+  color: #eacb88;
+  font-size: .82em;
+  font-weight: 400;
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .hud-health-guide .hud-cluster-vitals { padding-bottom: 28px; }
+  .tutorial-hp-target.tutorial-action::after { width: 16px; height: 18px; }
+  .tutorial-continue { margin-top: 6px; min-height: 28px; font-size: .8rem; }
+  .tutorial-guide .tutorial-guide-note { margin-top: 4px; font-size: .72rem; }
+}

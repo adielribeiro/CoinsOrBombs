@@ -17,6 +17,8 @@ export default {
   "tutorial.skip": "Pular tutorial",
   "tutorial.coin": "Quebre a rocha indicada até achar a moeda. Minere junto ao chão aberto.",
   "tutorial.bomb": "Cuidado! Bombas tiram vida. Quebre a próxima rocha.",
+  "tutorial.health": "Você perdeu vida! Se o HP chegar a zero, você volta à primeira cave do bioma, mas mantém as moedas que tiver.",
+  "tutorial.utilitySource": "Encontre utilitários ao minerar com a melhoria Utilitário ou compre na loja.",
   "tutorial.heal": "Selecione a Poção de Vida para recuperar a vida.",
   "tutorial.reveal": "Selecione a Poção Dedo-Duro para revelar bombas.",
   "tutorial.path": "Selecione a Poção Caminho Seguro para encontrar uma rota sem bombas.",

@@ -15,6 +15,8 @@ export default {
   "tutorial.skip": "チュートリアルをスキップ",
   "tutorial.coin": "印のある岩を壊してコインを見つけよう。開いた場所の縁を採掘しよう。",
   "tutorial.bomb": "注意！爆弾で体力が減る。次の岩を壊そう。",
+  "tutorial.health": "体力が減った！HPが0になるとバイオームの最初の洞窟に戻るが、残ったコインは失わない。",
+  "tutorial.utilitySource": "アイテム強化があれば採掘で道具が手に入る。ショップでも購入できる。",
   "tutorial.heal": "回復薬を選んで体力を回復しよう。",
   "tutorial.reveal": "爆弾発見を選んで隠れた危険を見つけよう。",
   "tutorial.path": "安全ルートを選んで爆弾のない道を見つけよう。",

@@ -15,6 +15,8 @@ export default {
   "tutorial.skip": "跳过教程",
   "tutorial.coin": "打碎标记的岩石，找到金币。只能开采开放区域的边缘。",
   "tutorial.bomb": "小心！炸弹会扣除生命值。打碎下一块岩石。",
+  "tutorial.health": "生命值减少了！HP降到零时，你会返回当前生物群系的第一个洞穴，但保留剩余金币。",
+  "tutorial.utilitySource": "获得道具强化后，采矿时有机会找到道具，也可在商店购买。",
   "tutorial.heal": "选择生命药水，恢复生命值。",
   "tutorial.reveal": "选择揭示炸弹，找出隐藏的危险。",
   "tutorial.path": "选择安全路径，找出没有炸弹的路线。",

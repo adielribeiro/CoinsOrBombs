@@ -6,6 +6,8 @@ export default {
   "tutorial.skip": "Skip tutorial",
   "tutorial.coin": "Break the marked rock to find a coin. Mine next to open ground.",
   "tutorial.bomb": "Watch out! Bombs cost health. Break the next rock.",
+  "tutorial.health": "You lost health! If HP reaches zero, you return to the first cave of the biome but keep your remaining coins.",
+  "tutorial.utilitySource": "Find utilities while mining with the Utility upgrade, or buy them in the shop.",
   "tutorial.heal": "Select the Health Potion to restore health.",
   "tutorial.reveal": "Select Reveal Bombs to uncover a hidden danger.",
   "tutorial.path": "Select Safe Path to find a route without bombs.",

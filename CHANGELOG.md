@@ -3,6 +3,12 @@
 Formato basado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 Este projeto segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.4.4] — 2026-12-31
+
+### Adicionado
+- Etapa de vida após a primeira bomba: destaque e seta no HP, explicação do reinício na primeira cave do bioma e conservação das moedas restantes.
+- Orientação de como encontrar ou comprar os três utilitários, nos dez idiomas.
+
 ## [0.4.3] — 2026-12-31
 
 ### Adicionado

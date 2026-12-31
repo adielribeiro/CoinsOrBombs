@@ -6,6 +6,8 @@ export default {
   "tutorial.skip": "Tutorial überspringen",
   "tutorial.coin": "Zerbrich den markierten Felsen, um eine Münze zu finden. Baue am offenen Rand ab.",
   "tutorial.bomb": "Vorsicht! Bomben kosten Leben. Zerbrich den nächsten Felsen.",
+  "tutorial.health": "Du hast Leben verloren! Bei 0 HP kehrst du zur ersten Höhle des Bioms zurück, behältst aber deine übrigen Münzen.",
+  "tutorial.utilitySource": "Finde Hilfsmittel beim Abbauen mit der Verbesserung Hilfsmittel oder kaufe sie im Shop.",
   "tutorial.heal": "Wähle den Heiltrank, um Leben wiederherzustellen.",
   "tutorial.reveal": "Wähle Bomben aufdecken, um eine Gefahr zu entdecken.",
   "tutorial.path": "Wähle Sicherer Weg, um eine Route ohne Bomben zu finden.",

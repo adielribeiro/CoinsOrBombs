@@ -6,6 +6,8 @@ export default {
   "tutorial.skip": "Passer le tutoriel",
   "tutorial.coin": "Brise le rocher indiqué pour trouver une pièce. Mine au bord du sol ouvert.",
   "tutorial.bomb": "Attention ! Les bombes coûtent de la vie. Brise le rocher suivant.",
+  "tutorial.health": "Tu as perdu de la vie ! Si tes PV tombent à zéro, tu reviens à la première grotte du biome, mais tu gardes tes pièces restantes.",
+  "tutorial.utilitySource": "Trouve des objets en minant avec l’amélioration Utilitaire ou achète-les en boutique.",
   "tutorial.heal": "Sélectionne la potion de vie pour récupérer de la vie.",
   "tutorial.reveal": "Sélectionne Révéler les bombes pour découvrir un danger caché.",
   "tutorial.path": "Sélectionne Chemin sûr pour trouver un itinéraire sans bombes.",

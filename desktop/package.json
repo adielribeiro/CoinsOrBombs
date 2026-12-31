@@ -1,6 +1,6 @@
 {
   "name": "coinsorbombs-desktop",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "private": true,
   "description": "CoinsOrBombs desktop — ArchangelSoft",
   "main": "main.cjs",

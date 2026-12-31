@@ -17,6 +17,8 @@ export default {
   "tutorial.skip": "Pomiń samouczek",
   "tutorial.coin": "Rozbij wskazaną skałę, aby znaleźć monetę. Wydobywaj przy otwartej krawędzi.",
   "tutorial.bomb": "Uważaj! Bomby odbierają życie. Rozbij następną skałę.",
+  "tutorial.health": "Tracisz zdrowie! Gdy HP spadnie do zera, wracasz do pierwszej jaskini biomu, ale zachowujesz pozostałe monety.",
+  "tutorial.utilitySource": "Znajduj przedmioty podczas wydobycia z ulepszeniem Przedmiot lub kupuj je w sklepie.",
   "tutorial.heal": "Wybierz miksturę życia, aby odzyskać zdrowie.",
   "tutorial.reveal": "Wybierz Odkryj bomby, aby ujawnić ukryte zagrożenie.",
   "tutorial.path": "Wybierz Bezpieczną ścieżkę, aby znaleźć drogę bez bomb.",

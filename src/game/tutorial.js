@@ -6,6 +6,7 @@ export const TUTORIAL_STORAGE_KEY = 'coinsorbombs:tutorial:v1';
 export const TUTORIAL_STEPS = Object.freeze([
   { id: 'coin', tile: { col: 1, row: 1 } },
   { id: 'bomb', tile: { col: 2, row: 1 } },
+  { id: 'health', confirm: 'health' },
   { id: 'heal', utility: 'lifePotion' },
   { id: 'reveal', utility: 'revealBomb' },
   { id: 'path', utility: 'safePath' },
@@ -65,10 +66,13 @@ export function tutorialAllowsUtility(id, utility) {
   return Boolean(utility && tutorialStep(id)?.utility === utility);
 }
 
-export function nextTutorialStep(id, { tile, utility } = {}) {
+export function nextTutorialStep(id, { tile, utility, confirm } = {}) {
   const index = TUTORIAL_STEPS.findIndex(step => step.id === id);
   if (index < 0 || id === 'leave') return id;
-  if (tile ? !tutorialAllowsTile(id, tile) : !utility || !tutorialAllowsUtility(id, utility)) return id;
+  const step = TUTORIAL_STEPS[index];
+  if (tile ? !tutorialAllowsTile(id, tile)
+    : utility ? !tutorialAllowsUtility(id, utility)
+    : !confirm || step.confirm !== confirm) return id;
   return TUTORIAL_STEPS[index + 1].id;
 }
 

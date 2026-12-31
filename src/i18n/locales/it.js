@@ -6,6 +6,8 @@ export default {
   "tutorial.skip": "Salta tutorial",
   "tutorial.coin": "Rompi la roccia indicata per trovare una moneta. Scava sul bordo aperto.",
   "tutorial.bomb": "Attenzione! Le bombe tolgono salute. Rompi la prossima roccia.",
+  "tutorial.health": "Hai perso vita! Se gli HP arrivano a zero, torni alla prima grotta del bioma, ma conservi le monete rimaste.",
+  "tutorial.utilitySource": "Trova oggetti scavando con il potenziamento Utilità oppure comprali nel negozio.",
   "tutorial.heal": "Seleziona la pozione di vita per recuperare salute.",
   "tutorial.reveal": "Seleziona Rivela bombe per scoprire un pericolo nascosto.",
   "tutorial.path": "Seleziona Percorso sicuro per trovare una via senza bombe.",
