@@ -3071,7 +3071,7 @@ export default function App() {
                     )}
                   </div>
 
-                  <div className="lobby-bottom-actions">
+                  <div className={`lobby-bottom-actions ${lobbyGuide ? "tutorial-lobby-actions" : ""}`}>
                     {lobbyGuide && lobbyGuideId !== 'reward' && !showUtilityShopModal && (
                       <div className={`tutorial-footer-guide ${lobbyGuideId === 'finish' ? 'guide-first' : 'guide-shop'}`}>
                         <TutorialPanel t={t} step={lobbyGuide}

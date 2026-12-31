@@ -10,22 +10,46 @@ export default function UtilityShop({ t, gameState, utilityCatalog, saldoReliqui
     if (!stage) return;
     const modal = modalRef.current;
     if (!modal) return;
-    if (stage === 'close') {
-      modal.scrollTop = 0;
-      return;
-    }
     const target = modal.querySelector('[data-tutorial-focus]');
-    if (!target) return;
-    // Em uma tela baixa, traz o balão E a ação para dentro da loja rolável.
-    const rect = target.getBoundingClientRect();
-    const container = modal.getBoundingClientRect();
-    const top = rect.top - container.top + modal.scrollTop;
-    modal.scrollTop = Math.max(0, top - Math.max(8, (modal.clientHeight - rect.height) / 2));
+    const positionGuide = () => {
+      if (stage === 'close') {
+        modal.scrollTop = 0;
+        return;
+      }
+      if (!target) return;
+      // Centraliza o balão e a ação juntos, mesmo em uma tela baixa.
+      const rect = target.getBoundingClientRect();
+      const container = modal.getBoundingClientRect();
+      const top = rect.top - container.top + modal.scrollTop;
+      modal.scrollTop = Math.max(0, top - Math.max(8, (modal.clientHeight - rect.height) / 2));
+    };
+    let frame = 0;
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        positionGuide();
+        // O foco do botão que abriu a loja e a primeira pintura podem deslocar
+        // a rolagem inicial. O segundo quadro estabiliza a posição do guia.
+        frame = requestAnimationFrame(positionGuide);
+      });
+    };
+    schedule();
+    const settle = window.setTimeout(positionGuide, 120);
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
+    observer?.observe(modal);
+    if (target) observer?.observe(target);
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(settle);
+      observer?.disconnect();
+      window.removeEventListener('resize', schedule);
+    };
   }, [stage]);
 
   return (
           <div className="utility-shop-modal-overlay" data-tela="utilitaria" onClick={closeShop}>
-            <div className="utility-shop-modal" ref={modalRef} onClick={(event) => event.stopPropagation()}>
+            <div className={`utility-shop-modal ${stage ? "tutorial-shop-modal" : ""}`} ref={modalRef} onClick={(event) => event.stopPropagation()}>
               <div className="utility-shop-modal-header">
                 <div>
                   <h2>{t('shop.title')}</h2>

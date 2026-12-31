@@ -3537,6 +3537,26 @@ button {
   to { transform: translate(-50%, 5px); }
 }
 /* Balões do lobby e loja ficam no fluxo, junto da ação que ensinam. */
+.tutorial-lobby-actions {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.tutorial-shop-modal {
+  overflow-anchor: none;
+  scroll-behavior: auto;
+}
+.shop-action-row .tutorial-button-target {
+  padding-inline: 8px;
+  letter-spacing: .07em;
+}
+.utility-shop-pill .tutorial-panel-guide[data-tutorial-guide="buy"]::after {
+  left: 25%;
+}
+.utility-shop-pill .tutorial-panel-guide[data-tutorial-guide="sell"]::after {
+  left: 75%;
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  .tutorial-lobby-actions { grid-template-columns: 1fr; }
+}
 .tutorial-panel-guide {
   width: min(100%, 440px);
   margin: 0 auto 8px;
