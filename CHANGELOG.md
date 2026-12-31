@@ -7,7 +7,8 @@ Este projeto segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Alterado
 - Balões compactos próximos ao mapa ou aos utilitários, em vez da faixa de texto.
-- Contorno da célula e seta animada; destaque que passa do ícone ao botão Usar.
+- Contorno da célula e seta animada sobre a rocha; destaque que passa do ícone ao botão Usar.
+- Balões aproximados do tabuleiro em telas altas, sem sombrear o cenário.
 - Mensagens curtas e adaptadas ao estado de seleção, nos dez idiomas.
 - Ajuste do espaço reservado ao HUD após montar e redimensionar, inclusive em telas pequenas.
 

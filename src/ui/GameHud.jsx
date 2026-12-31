@@ -110,7 +110,10 @@ export default function GameHud({ t, hudRef, activeProgress, activeBiome, pulsin
                       <span className="tutorial-step">{t('tutorial.title')} · {TUTORIAL_STEPS.indexOf(step) + 1}/{TUTORIAL_STEPS.length}</span>
                       <button type="button" className="tutorial-skip" onClick={skipTutorial}>{t('tutorial.skip')}</button>
                     </div>
-                    <p role="status" aria-live="polite" aria-atomic="true">{guideText}</p>
+                    <p role="status" aria-live="polite" aria-atomic="true">
+                      {guidedUtility && !useSelected && <span className="tutorial-guide-utility-icon" aria-hidden="true">{guidedUtility.icon}</span>}
+                      {guideText}
+                    </p>
                   </div>
                 </div>
               )}

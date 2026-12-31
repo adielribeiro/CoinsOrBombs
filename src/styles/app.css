@@ -3435,7 +3435,7 @@ button {
 .guide-utility {
   justify-content: flex-end;
   align-items: flex-start;
-  padding-top: 62px;
+  padding-top: 70px;
   padding-bottom: 8px;
 }
 .tutorial-guide {
@@ -3462,6 +3462,13 @@ button {
   border-width: 0 1px 1px 0;
   transform: translateX(-50%) rotate(45deg);
 }
+/* Em telas altas, aproxima o balão do tabuleiro sem empurrar as rochas
+   novamente. Nas telas baixas, a posição reservada pelo HUD continua segura. */
+@media (min-height: 700px) {
+  .guide-map .tutorial-guide {
+    transform: translateY(clamp(0px, calc(65vh - 420px), 120px));
+  }
+}
 .tutorial-guide-header {
   display: flex;
   align-items: center;
@@ -3482,6 +3489,7 @@ button {
   font-size: clamp(.88rem, 1.6vw, 1.12rem);
   font-weight: 600;
 }
+.tutorial-guide-utility-icon { margin-right: 7px; }
 .tutorial-skip {
   min-height: 28px;
   padding: 3px 8px;
@@ -3532,7 +3540,7 @@ button {
   .tutorial-guide-area { min-height: 0; }
   .tutorial-guide { width: min(100%, 320px); padding: 9px 12px 11px; }
   .guide-map { padding-top: 8px; }
-  .guide-utility { padding-top: 62px; }
+  .guide-utility { padding-top: 70px; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .tutorial-guide-area { min-height: 0; }
@@ -3541,5 +3549,5 @@ button {
   .tutorial-guide p { font-size: .82rem; line-height: 1.25; }
   .tutorial-step, .tutorial-skip { font-size: .68rem; }
   .guide-map { padding-top: 0; padding-bottom: 8px; }
-  .guide-utility { padding-top: 58px; }
+  .guide-utility { padding-top: 66px; }
 }

@@ -1007,7 +1007,10 @@ export class CaveScene extends Phaser.Scene {
 
     const edgeShade = this.add.graphics();
     edgeShade.fillStyle(biome.palette.edge, 0.26);
-    edgeShade.fillRect(0, 0, this.scale.width, Math.max(38, this.renderMetrics.hudTopOffset + 8));
+    // O HUD do treino reserva espaço para o balão, mas não deve escurecer
+    // toda essa faixa do cenário. Somente os indicadores do topo precisam de sombra.
+    const topShade = this.metaState.tutorialStep ? 56 : Math.max(38, this.renderMetrics.hudTopOffset + 8);
+    edgeShade.fillRect(0, 0, this.scale.width, topShade);
     edgeShade.fillRect(0, this.scale.height - 86, this.scale.width, 86);
     edgeShade.fillRect(0, 0, 84, this.scale.height);
     edgeShade.fillRect(this.scale.width - 84, 0, 84, this.scale.height);
@@ -1527,7 +1530,7 @@ export class CaveScene extends Phaser.Scene {
     // Seta grande com haste, contorno escuro e movimento suave acima do alvo.
     const arrow = this.add.graphics();
     const w = Math.max(7, Math.min(16, tileWidth * .15));
-    const y = point.y - tileHeight * (this.metaState.tutorialStep === 'leave' ? 1.7 : 1.15);
+    const y = point.y - tileHeight * (this.metaState.tutorialStep === 'leave' ? .95 : .55);
     const shape = [
       { x: -w * .38, y: -w * 1.6 }, { x: w * .38, y: -w * 1.6 },
       { x: w * .38, y: -w * .5 }, { x: w, y: -w * .5 },
@@ -1542,7 +1545,7 @@ export class CaveScene extends Phaser.Scene {
     this.overlayLayer.add(arrow);
     this.tutorialTargetArrow = arrow;
     if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      this.tweens.add({ targets: arrow, y: y - 7, duration: 650, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
+      this.tweens.add({ targets: arrow, y: y - 5, duration: 650, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
     }
   }
 
