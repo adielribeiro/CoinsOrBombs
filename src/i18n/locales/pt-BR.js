@@ -11,6 +11,22 @@
  * poucas e muitas sem que o resto dos idiomas precise saber disso.
  */
 export default {
+  // Tutorial
+  "tutorial.title": "Tutorial",
+  "tutorial.training": "Treinamento",
+  "tutorial.skip": "Pular tutorial",
+  "tutorial.coin": "Clique/toque na rocha marcada até quebrá-la, ou mire e confirme no controle. Minere junto ao chão aberto.",
+  "tutorial.bomb": "Quebre a próxima rocha: uma bomba tira vida. Observe o contador de bombas.",
+  "tutorial.heal": "Selecione a Poção de Vida e pressione Usar.",
+  "tutorial.reveal": "Selecione Revelar Bombas e pressione Usar para identificar um perigo oculto.",
+  "tutorial.path": "Use Caminho Seguro para descobrir uma rota sem bombas.",
+  "tutorial.relic": "Minere a rocha indicada e encontre uma relíquia. Ela serve para melhorias permanentes.",
+  "tutorial.exit": "Quebre a rocha indicada para encontrar a saída.",
+  "tutorial.leave": "Selecione a saída. Na campanha, você poderá continuar explorando antes de sair.",
+  "tutorial.completeTitle": "Treinamento concluído",
+  "tutorial.lobby": "Escolha uma melhoria. Entre cavernas, a loja permite comprar utilitários com moedas e melhorias com relíquias.",
+  "tutorial.finish": "Concluir tutorial",
+
   // --- marca e menu -------------------------------------------------------
   // O lockup "Coins or Bombs" NÃO é traduzido: é o nome do produto, e a arte da
   // tela de título já o desenha. Traduzir a peça "or" deixaria o logo incoerente

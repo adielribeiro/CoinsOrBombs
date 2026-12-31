@@ -1,5 +1,21 @@
 /** English. */
 export default {
+  // Tutorial
+  "tutorial.title": "Tutorial",
+  "tutorial.training": "Training",
+  "tutorial.skip": "Skip tutorial",
+  "tutorial.coin": "Click/tap the marked rock until it breaks, or aim and confirm with a controller. Mine along the open frontier.",
+  "tutorial.bomb": "Break the next rock: a bomb costs health. Watch the bomb counter.",
+  "tutorial.heal": "Select the Health Potion, then press Use.",
+  "tutorial.reveal": "Select Reveal Bombs and press Use to uncover a hidden danger.",
+  "tutorial.path": "Use Safe Path to reveal a route without bombs.",
+  "tutorial.relic": "Mine the marked rock to find a relic. Relics buy permanent upgrades.",
+  "tutorial.exit": "Break the marked rock to uncover the exit.",
+  "tutorial.leave": "Select the exit. In the campaign, you can keep exploring before leaving.",
+  "tutorial.completeTitle": "Training complete",
+  "tutorial.lobby": "Choose an upgrade. Between caves, the shop sells utilities for coins and permanent upgrades for relics.",
+  "tutorial.finish": "Finish tutorial",
+
   // --- brand and menu -----------------------------------------------------
   'menu.kicker': 'ArchangelSoft',
   'menu.taglineTail': 'no second chances',

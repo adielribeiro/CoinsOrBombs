@@ -1,6 +1,8 @@
 import React from "react";
+import { TUTORIAL_STEPS, tutorialStep } from "../game/tutorial.js";
 
-export default function GameHud({ t, hudRef, activeProgress, activeBiome, pulsingPill, gameState, saldoReliquias, utilityCatalog, selectedUtility, setSelectedUtility, useUtility }) {
+export default function GameHud({ t, hudRef, activeProgress, activeBiome, pulsingPill, gameState, saldoReliquias, utilityCatalog, selectedUtility, setSelectedUtility, useUtility, skipTutorial }) {
+  const step = tutorialStep(gameState.tutorialStep);
   return (
             <div className="hud-bar" ref={hudRef}>
               {/*
@@ -11,12 +13,12 @@ export default function GameHud({ t, hudRef, activeProgress, activeBiome, pulsin
               <div className="hud-cluster">
                 <div className="hud-pill">
                   <span>{t('hud.cave')}</span>
-                  <strong>{activeProgress.label}</strong>
+                  <strong>{step ? t("tutorial.title") : activeProgress.label}</strong>
                 </div>
 
                 <div className="hud-pill hud-pill-wide">
                   <span>{t('hud.biome')}</span>
-                  <strong>{t(activeBiome.nameKey)}</strong>
+                  <strong>{step ? t("tutorial.training") : t(activeBiome.nameKey)}</strong>
                 </div>
               </div>
 
@@ -64,18 +66,19 @@ export default function GameHud({ t, hudRef, activeProgress, activeBiome, pulsin
                 {utilityCatalog.map((utility) => {
                   const count = gameState.utilities?.[utility.id] ?? 0;
                   const isSelected = selectedUtility === utility.id;
+                  const guided = step?.utility === utility.id;
 
                   return (
                     <div
                       key={utility.id}
-                      className={`utility-slot ${isSelected ? 'selected' : ''} ${count > 0 ? 'has-item' : 'is-empty'}`}
+                      className={`utility-slot ${isSelected ? 'selected' : ''} ${count > 0 ? 'has-item' : 'is-empty'} ${guided ? 'tutorial-target' : ''}`}
                       style={{ '--util-accent': utility.tone }}
                     >
                       <button
                         className="utility-icon-btn"
                         type="button"
                         onClick={() => setSelectedUtility(isSelected ? null : utility.id)}
-                        disabled={count <= 0}
+                        disabled={count <= 0 || Boolean(step && !guided)}
                         aria-pressed={isSelected}
                         aria-label={t('hud.utilityAria', { name: utility.name, count, description: utility.description })}
                         title={t('hud.utilityTitle', { name: utility.name, count })}
@@ -86,7 +89,7 @@ export default function GameHud({ t, hudRef, activeProgress, activeBiome, pulsin
                         <span className="utility-count">x{count}</span>
                       </button>
 
-                      {isSelected && count > 0 && (
+                      {isSelected && count > 0 && (!step || guided) && (
                         <button className="utility-use-btn" type="button" onClick={() => useUtility(utility.id)}>
                           {t('hud.use')}
                         </button>
@@ -95,6 +98,13 @@ export default function GameHud({ t, hudRef, activeProgress, activeBiome, pulsin
                   );
                 })}
               </div>
+              {step && (
+                <div className="tutorial-guide" role="status" aria-live="polite">
+                  <span className="tutorial-step">{t('tutorial.title')} · {TUTORIAL_STEPS.indexOf(step) + 1}/{TUTORIAL_STEPS.length}</span>
+                  <p>{t(`tutorial.${step.id}`)}</p>
+                  <button type="button" className="tutorial-skip" onClick={skipTutorial}>{t('tutorial.skip')}</button>
+                </div>
+              )}
             </div>
 
   );

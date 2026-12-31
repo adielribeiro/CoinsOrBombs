@@ -1,5 +1,21 @@
 /** Italiano. */
 export default {
+  // Tutorial
+  "tutorial.title": "Tutorial",
+  "tutorial.training": "Addestramento",
+  "tutorial.skip": "Salta tutorial",
+  "tutorial.coin": "Clicca o tocca la roccia segnata finché si rompe, oppure mira e conferma col controller. Scava sul bordo aperto.",
+  "tutorial.bomb": "Rompi la prossima roccia: una bomba ti costa salute. Osserva il contatore delle bombe.",
+  "tutorial.heal": "Seleziona la pozione di vita e premi Usa.",
+  "tutorial.reveal": "Seleziona Rivela bombe e premi Usa per scoprire un pericolo nascosto.",
+  "tutorial.path": "Usa Percorso sicuro per trovare una via senza bombe.",
+  "tutorial.relic": "Scava la roccia indicata e trova una reliquia. Le reliquie acquistano miglioramenti permanenti.",
+  "tutorial.exit": "Rompi la roccia indicata per trovare l’uscita.",
+  "tutorial.leave": "Seleziona l’uscita. Nella campagna puoi continuare a esplorare prima di uscire.",
+  "tutorial.completeTitle": "Addestramento completato",
+  "tutorial.lobby": "Scegli un miglioramento. Tra le caverne, il negozio vende strumenti per monete e miglioramenti per reliquie.",
+  "tutorial.finish": "Termina tutorial",
+
   // --- marchio e menu -----------------------------------------------------
   'menu.kicker': 'ArchangelSoft',
   'menu.taglineTail': 'nessuna seconda chance',

@@ -1,5 +1,6 @@
 import SettingsPanel from './ui/SettingsPanel.jsx';
 import GameHud from "./ui/GameHud.jsx";
+import { TUTORIAL_STORAGE_KEY, createTutorialState, shouldOfferTutorial } from './game/tutorial.js';
 import UtilityShop from "./ui/UtilityShop.jsx";
 import { SETTINGS_STORAGE_KEY, PROFILE_STORAGE_KEY, DEFAULT_SETTINGS, readSettings, readStorage, writeStorage, isCoarsePointerDevice, prefersReducedMotion, buildSceneSettings, needsLandscapeGate, tryLockLandscape } from './ui/settings.js';
 import packageMetadata from '../package.json';
@@ -120,6 +121,7 @@ function usarPainelOriginal(event) {
 const firstBiome = getBiomeForCave(1);
 
 const initialState = {
+  tutorialStep: null,
   screen: 'cave',
   cave: 1,
   hp: 2,
@@ -446,6 +448,8 @@ export default function App() {
     return listarJogos(null);
   });
   const [activeSaveId, setActiveSaveId] = useState(null);
+  const [tutorialSeen, setTutorialSeen] = useState(() => readStorage(TUTORIAL_STORAGE_KEY, { seen: false }).seen === true);
+  const tutorialReturnRef = useRef(null);
   const [showSaves, setShowSaves] = useState(false);
   const [saveNameDraft, setSaveNameDraft] = useState('');
 
@@ -839,6 +843,7 @@ export default function App() {
   useEffect(() => {
     if (!settings.persistProgress) return;
     if (!activeSaveId) return;
+    if (gameState.tutorialStep) return;
 
     gravarEstadoDoJogo(null, activeSaveId, gameState);
   }, [settings.persistProgress, activeSaveId, gameState]);
@@ -860,13 +865,14 @@ export default function App() {
   useEffect(() => {
     if (!settings.persistProgress) return;
     if (!contaProgresso(gameState)) return;
+    if (gameState.tutorialStep) return;
 
     setProfile((current) =>
       Math.max(current.bestCave ?? 1, gameState.bestCave ?? 1) === (current.bestCave ?? 1)
         ? current
         : { ...current, bestCave: Math.max(current.bestCave ?? 1, gameState.bestCave ?? 1) }
     );
-  }, [settings.persistProgress, gameState.bestCave, gameState.dev]);
+  }, [settings.persistProgress, gameState.bestCave, gameState.dev, gameState.tutorialStep]);
 
   /**
    * Avisa a cena do Phaser sobre a pausa.
@@ -1183,8 +1189,58 @@ export default function App() {
    * run avança, e essa escrita não passa por nenhum `setState`. Uma lista cacheada
    * mostraria o progresso de como o jogo estava na última vez que a tela abriu.
    */
-  const abrirListaDeJogos = () => {
+  const startTutorial = (automatic = false) => {
+    tutorialReturnRef.current = { automatic, state: stateRef.current };
+    setActiveSaveId(null);
+    setShowSaves(false);
+    setShowSettings(false);
+    setShowInfoModal(false);
+    setShowLanguage(false);
+    setShowBiomeSelect(false);
+    setShowPause(false);
+    setShowExitDecision(false);
+    setShowUtilityShopModal(false);
+    setSelectedUtility(null);
+    setSelectedRewardId(null);
+    setToast(null);
+    const next = normalizeProgressState(createTutorialState({ ...initialState, ...estadoInicial(1) }));
+    requestGameplayFullscreen();
+    finalizeCaveEntry(next, { pularLore: true });
+  };
+
+  const finishTutorial = () => {
+    const previous = tutorialReturnRef.current;
+    if (!previous) return;
+    tutorialReturnRef.current = null;
+    setTutorialSeen(true);
+    writeStorage(TUTORIAL_STORAGE_KEY, { seen: true });
+    setActiveSaveId(null);
+    setShowPause(false);
+    setShowUtilityShopModal(false);
+    setShowExitDecision(false);
+    setShowInfoModal(false);
+    setSelectedUtility(null);
+    setSelectedRewardId(null);
+    setRewardOptions([]);
+    setRewardIsFixed(false);
+    setRewardRefreshCost(10);
+    setToast(null);
+    // A campanha não recebe nenhuma moeda, estatística ou melhoria do treino.
+    const restored = { ...previous.state, tutorialStep: null };
+    syncLocalState(restored);
+    setEntryPhase(ENTRY_PHASE.MENU);
+    window.dispatchEvent(new CustomEvent('cob-restart-run', { detail: { ...restored, purchased: [] } }));
     setSaves(listarJogos(null));
+    setShowSaves(previous.automatic);
+  };
+
+  const abrirListaDeJogos = () => {
+    const currentSaves = listarJogos(null);
+    if (shouldOfferTutorial({ seen: tutorialSeen, saves: currentSaves, developerMode: settings.developerMode })) {
+      startTutorial(true);
+      return;
+    }
+    setSaves(currentSaves);
     setShowSaves(true);
     setShowSettings(false);
     setShowInfoModal(false);
@@ -2399,6 +2455,10 @@ export default function App() {
   }, []);
 
   const continueToNextCave = () => {
+    if (stateRef.current.tutorialStep) {
+      finishTutorial();
+      return;
+    }
     const baseState = stateRef.current;
     const reward = rewardOptions.find((item) => item.id === selectedRewardId);
     const targetCave = baseState.nextCaveAvailable ?? baseState.cave + 1;
@@ -2537,6 +2597,10 @@ export default function App() {
   };
 
   const backToMainMenu = () => {
+    if (stateRef.current.tutorialStep) {
+      finishTutorial();
+      return;
+    }
     const nextState = buildResetState();
 
     syncLocalState(nextState);
@@ -2700,7 +2764,7 @@ export default function App() {
         {showGameHud && <GameHud t={t} hudRef={hudRef} activeProgress={activeProgress}
           activeBiome={activeBiome} pulsingPill={pulsingPill} gameState={gameState}
           saldoReliquias={saldoReliquias} utilityCatalog={utilityCatalog}
-          selectedUtility={selectedUtility} setSelectedUtility={setSelectedUtility} useUtility={useUtility} />}
+          selectedUtility={selectedUtility} setSelectedUtility={setSelectedUtility} useUtility={useUtility} skipTutorial={finishTutorial} />}
 
         {/*
           Toast: não é log. Só aparece quando o jogador pediu uma ação que
@@ -2747,12 +2811,12 @@ export default function App() {
                   type="button"
                   onClick={ehCaveFinal(gameState.cave) ? abrirFinale : chooseNextCaveFromExit}
                 >
-                  {ehCaveFinal(gameState.cave) ? t('exit.finale') : t('exit.nextCave')}
+                  {gameState.tutorialStep ? t('lobby.chooseUpgrade') : ehCaveFinal(gameState.cave) ? t('exit.finale') : t('exit.nextCave')}
                 </button>
 
-                <button className="ghost-btn utility-lobby-btn" type="button" onClick={continueExploringCurrentCave}>
+                {!gameState.tutorialStep && <button className="ghost-btn utility-lobby-btn" type="button" onClick={continueExploringCurrentCave}>
                   {t('exit.keepExploring')}
-                </button>
+                </button>}
               </div>
             </div>
           </div>
@@ -2826,7 +2890,7 @@ export default function App() {
             <div className="lobby-modal lobby-modal-modern">
               <div className={`result-hero ${isDeathLobby ? 'death' : 'win'}`}>
                 <h1>
-                  {isDeathLobby
+                  {gameState.tutorialStep ? t('tutorial.completeTitle') : isDeathLobby
                     ? t('lobby.defeatTitle')
                     : t('lobby.clearTitle', { cave: getBiomeProgress(resolvedOutcomeCave).label })}
                 </h1>
@@ -2878,6 +2942,7 @@ export default function App() {
 
               {!isDeathLobby && (
                 <>
+                  {gameState.tutorialStep && <p className="tutorial-lobby-note">{t('tutorial.lobby')}</p>}
                   <div className="lobby-section-card">
                     <div className="section-title-wrap section-title-wrap-inline">
                       <div>
@@ -2939,7 +3004,7 @@ export default function App() {
                       onClick={continueToNextCave}
                       disabled={!noRewardsLeft && !selectedRewardId}
                     >
-                      {t('lobby.nextCave')}
+                      {gameState.tutorialStep ? t('tutorial.finish') : t('lobby.nextCave')}
                     </button>
 
                     <button
@@ -2953,9 +3018,9 @@ export default function App() {
                     <button
                       className="ghost-btn utility-lobby-btn"
                       type="button"
-                      onClick={() => setShowInfoModal(true)}
+                      onClick={gameState.tutorialStep ? finishTutorial : () => setShowInfoModal(true)}
                     >
-                      {t('common.info')}
+                      {gameState.tutorialStep ? t('tutorial.skip') : t('common.info')}
                     </button>
                   </div>
                 </>
@@ -3011,7 +3076,7 @@ export default function App() {
               <span className="pause-kicker">{t('pause.kicker')}</span>
 
               <h2 className="pause-title">
-                {t('pause.title', { biome: t(activeBiome.nameKey), cave: activeProgress.label })}
+                {gameState.tutorialStep ? t('tutorial.title') : t('pause.title', { biome: t(activeBiome.nameKey), cave: activeProgress.label })}
               </h2>
 
               <div className="pause-actions">
@@ -3027,7 +3092,7 @@ export default function App() {
                     backToMainMenu();
                   }}
                 >
-                  {t('pause.toMenu')}
+                  {gameState.tutorialStep ? t('tutorial.skip') : t('pause.toMenu')}
                 </button>
               </div>
 
@@ -3059,6 +3124,15 @@ export default function App() {
                 >
                   <span className="menu-item-bar" aria-hidden="true" />
                   <span className="menu-item-label">{t('menu.enter')}</span>
+                </button>
+
+                <button
+                  className="menu-item"
+                  type="button"
+                  onClick={() => startTutorial(false)}
+                >
+                  <span className="menu-item-bar" aria-hidden="true" />
+                  <span className="menu-item-label">{t('tutorial.title')}</span>
                 </button>
 
                 <button

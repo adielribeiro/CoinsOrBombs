@@ -572,6 +572,8 @@ export function lerJogo(armazenamento, id) {
 
 /** Grava o estado de um jogo. Devolve `false` se o id não existir. */
 export function gravarEstadoDoJogo(armazenamento, id, estado, opcoes = {}) {
+  // Treino nunca pode sobrescrever uma campanha, mesmo se receber um slot por engano.
+  if (estado?.tutorialStep) return false;
   const dados = lerJogos(armazenamento);
   const save = dados.saves[id];
   if (!save) return false;

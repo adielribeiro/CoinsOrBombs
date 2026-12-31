@@ -3,6 +3,15 @@
 Formato basado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 Este projeto segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.4.1] — 2026-12-31
+
+### Adicionado
+- Caverna tutorial independente, oferecida no primeiro Jogo para novos jogadores.
+- Acesso permanente ao tutorial pelo menu principal, com opção de pular.
+- Oito etapas práticas no motor de jogo e escolha de melhoria no lobby.
+- Instruções nos dez idiomas e destaque visual na rocha ou poção indicada.
+- Testes de entrada, sequência, isolamento da campanha e percurso no motor real.
+
 ## [0.4.0] — 2026-12-29
 
 ### Adicionado

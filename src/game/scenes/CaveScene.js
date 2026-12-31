@@ -78,6 +78,7 @@ import {
 } from '../progression.js';
 import { ROCK_DISPLAY, getRockFrameIndex, getRockJitter, getRockSheetKey } from '../rocks.js';
 import { generateMap } from '../systems/mapGenerator.js';
+import { createTutorialMap, tutorialStep, tutorialAllowsTile, tutorialAllowsUtility, nextTutorialStep } from '../tutorial.js';
 import { findSafeRoute, getNeighbors4, isFrontierRock } from '../systems/helpers.js';
 import { marcasDoCaminhoSeguro } from '../systems/caminhoSeguro.js';
 import { registraCave, registroDaCave, reliquiasParaColocar } from '../relics.js';
@@ -789,6 +790,17 @@ export class CaveScene extends Phaser.Scene {
       return;
     }
 
+    if (this.metaState.tutorialStep) {
+      this.wornRocks = 0;
+      this.cursorTile = null;
+      this.mapData = createTutorialMap();
+      this.metaState.bombsRemaining = this.countHiddenBombs();
+      this.cameras.main.setBackgroundColor(this.mapData.biome.palette.background);
+      this.renderMap();
+      this.syncUI();
+      return;
+    }
+
     // A cave decide quantas relíquias tem na **primeira** visita e lembra. Voltar a uma
     // cave de onde a pessoa já levou relíquias não sorteia de novo: devolve o que
     // faltava, e nada quando não falta nada. Sem isso, morrer e recomeçar o bioma seria
@@ -1070,6 +1082,7 @@ export class CaveScene extends Phaser.Scene {
    * apareciam atravessando o logo no menu.
    */
   renderAttractBackdrop() {
+    this.clearTutorialTarget();
     this.backgroundLayer.removeAll(true);
     this.floorLayer.removeAll(true);
     this.objectLayer.removeAll(true);
@@ -1473,7 +1486,40 @@ export class CaveScene extends Phaser.Scene {
       const tile = this.mapData.tiles[row][col];
       if (tile.type === 'rock') this.renderChallengeMark(tile, toIso(col, row, originX, originY, tileWidth, tileHeight));
     }
+    if (this.metaState.tutorialStep) this.renderTutorialTarget();
+    else this.clearTutorialTarget();
     this.publishSceneState();
+  }
+
+  clearTutorialTarget() {
+    this.tutorialTargetMarker?.destroy();
+    this.tutorialTargetMarker = null;
+  }
+
+  renderTutorialTarget() {
+    this.clearTutorialTarget();
+    const target = tutorialStep(this.metaState.tutorialStep)?.tile;
+    if (!target || !this.origin || this.attractMode || this.metaState.inLobby) return;
+    const { tileWidth, tileHeight } = this.renderMetrics;
+    const point = toIso(target.col, target.row, this.origin.x, this.origin.y, tileWidth, tileHeight);
+    const marker = this.add.graphics();
+    const radius = Math.max(10, tileWidth * 0.17);
+    const y = point.y - tileHeight * 1.05;
+    marker.fillStyle(0x10251c, 0.9);
+    marker.fillCircle(point.x, y, radius);
+    marker.lineStyle(2, 0x8df0b0, 1);
+    marker.strokeCircle(point.x, y, radius);
+    marker.fillStyle(0x8df0b0, 1);
+    marker.fillTriangle(point.x - radius * .5, y - radius * .2,
+      point.x + radius * .5, y - radius * .2, point.x, y + radius * .55);
+    this.overlayLayer.add(marker);
+    this.tutorialTargetMarker = marker;
+  }
+
+  advanceTutorial(action) {
+    if (!this.metaState.tutorialStep) return;
+    this.metaState.tutorialStep = nextTutorialStep(this.metaState.tutorialStep, action);
+    this.renderTutorialTarget();
   }
 
   /**
@@ -1886,6 +1932,7 @@ export class CaveScene extends Phaser.Scene {
   }
 
   handleTileClick(tile) {
+    if (this.metaState.tutorialStep && !tutorialAllowsTile(this.metaState.tutorialStep, tile)) return;
     if (tile.type === 'exit') {
       this.openExitDecision(t('msg.foundExit'));
       return;
@@ -2182,6 +2229,8 @@ export class CaveScene extends Phaser.Scene {
       }
     }
 
+    if (this.metaState.tutorialStep) this.advanceTutorial({ tile });
+
     // A composição de frases existia só para alimentar o log em tela. O
     // lobby usa `lastMessage`, e lá a frase inteira ainda é o resultado da
     // cave, então ela continua sendo montada — apenas não é mais desenhada
@@ -2333,6 +2382,8 @@ export class CaveScene extends Phaser.Scene {
       return;
     }
 
+    if (this.metaState.tutorialStep && !tutorialAllowsUtility(this.metaState.tutorialStep, type)) return;
+
     const currentCount = this.metaState.utilities?.[type] ?? 0;
 
     if (currentCount <= 0) {
@@ -2353,6 +2404,7 @@ export class CaveScene extends Phaser.Scene {
 
       this.metaState.hp = Math.min(this.metaState.maxHp, this.metaState.hp + cura);
       this.consumeUtility(type);
+      if (this.metaState.tutorialStep) this.advanceTutorial({ utility: type });
       this.pulseHudPill('heart');
       this.setMessage(t('msg.lifeUsed', { hp: this.metaState.hp, max: this.metaState.maxHp }));
       this.syncUI();
@@ -2382,6 +2434,7 @@ export class CaveScene extends Phaser.Scene {
       }
 
       this.consumeUtility(type);
+      if (this.metaState.tutorialStep) this.advanceTutorial({ utility: type });
       this.hoveredRockTile = null;
       this.renderMap();
       this.pulseHudPill('risk');
@@ -2399,6 +2452,7 @@ export class CaveScene extends Phaser.Scene {
       }
 
       this.consumeUtility(type);
+      if (this.metaState.tutorialStep) this.advanceTutorial({ utility: type });
       this.hoveredRockTile = null;
       this.renderMap();
       this.setMessage(t('msg.safePathUsed'));
@@ -2634,7 +2688,7 @@ export class CaveScene extends Phaser.Scene {
     const resolvedCave = this.metaState.cave;
     const firstTimeClear = reason === 'exit' && !this.clearedCaves.has(resolvedCave);
 
-    if (reason === 'exit') {
+    if (reason === 'exit' && !this.metaState.tutorialStep) {
       this.clearedCaves.add(resolvedCave);
 
       // `registrarCaveConcluida` decide sozinho se este save conta. A regra mora em
@@ -2643,6 +2697,10 @@ export class CaveScene extends Phaser.Scene {
       this.metaState = registrarCaveConcluida(this.metaState, resolvedCave, firstTimeClear);
     }
 
+    if (this.metaState.tutorialStep) {
+      this.metaState.tutorialStep = 'lobby';
+      this.clearTutorialTarget();
+    }
     this.metaState.inLobby = true;
     this.metaState.lobbyReason = reason;
     this.metaState.nextCaveAvailable = nextCave;

@@ -9,6 +9,22 @@
  * 見ているのは語源ではなく意味だから。
  */
 export default {
+  // Tutorial
+  "tutorial.title": "チュートリアル",
+  "tutorial.training": "練習",
+  "tutorial.skip": "チュートリアルをスキップ",
+  "tutorial.coin": "印のある岩をクリックまたはタップして壊そう。コントローラーなら狙いを合わせて決定。開いた場所の縁を採掘しよう。",
+  "tutorial.bomb": "次の岩を壊そう。爆弾で体力が減る。爆弾カウンターを確認しよう。",
+  "tutorial.heal": "回復薬を選び、使用を押そう。",
+  "tutorial.reveal": "爆弾発見を選び、使用して隠れた危険を見つけよう。",
+  "tutorial.path": "安全ルートを使い、爆弾のない道を見つけよう。",
+  "tutorial.relic": "印のある岩を採掘して遺物を見つけよう。遺物で永続強化ができる。",
+  "tutorial.exit": "印のある岩を壊して出口を見つけよう。",
+  "tutorial.leave": "出口を選ぼう。本編では出る前に探索を続けることもできる。",
+  "tutorial.completeTitle": "練習完了",
+  "tutorial.lobby": "強化を1つ選ぼう。洞窟の間のショップではコインで道具、遺物で永続強化を購入できる。",
+  "tutorial.finish": "チュートリアルを終了",
+
   // --- ブランドとメニュー ---------------------------------------------------
   'menu.kicker': 'ArchangelSoft',
   'menu.taglineTail': '二度在手はない',

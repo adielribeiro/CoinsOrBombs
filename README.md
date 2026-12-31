@@ -4,7 +4,7 @@
 
 **Minere moedas. Desvie das bombas. Encontre a saída.**
 
-Versão **0.4.0** · ArchangelSoft
+Versão **0.4.1** · ArchangelSoft
 
 Jogo isométrico de mineração e risco — cada rocha esconde uma moeda, uma
 relíquia, uma bomba ou a saída da caverna.
@@ -59,6 +59,16 @@ aberta. Cada rocha quebrada pode revelar:
 
 A vida **não regenera sozinha**. Todo o jogo é sobre quantas bombas você aceita
 arriscar antes de achar a saída.
+
+## Tutorial
+
+Ao selecionar **Jogar** pela primeira vez, uma caverna de treinamento ensina
+mineração, moedas, bombas, vida, as três poções, relíquias, saída e melhorias.
+O mapa é fixo, com ações guiadas e opção de pular. **Tutorial** fica disponível
+no menu principal para repetir o treino a qualquer momento.
+
+O tutorial não conta como uma das 60 caves: nenhum recurso, melhoria ou
+estatística nele obtido entra na campanha. Saves existentes não são alterados.
 
 ## Como jogar
 

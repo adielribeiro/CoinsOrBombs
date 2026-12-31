@@ -1,5 +1,21 @@
 /** Français. */
 export default {
+  // Tutorial
+  "tutorial.title": "Tutoriel",
+  "tutorial.training": "Entraînement",
+  "tutorial.skip": "Passer le tutoriel",
+  "tutorial.coin": "Clique ou touche le rocher marqué jusqu’à le briser, ou vise et confirme à la manette. Mine au bord du sol ouvert.",
+  "tutorial.bomb": "Brise le rocher suivant : une bombe coûte de la vie. Observe le compteur de bombes.",
+  "tutorial.heal": "Sélectionne la potion de vie puis appuie sur Utiliser.",
+  "tutorial.reveal": "Sélectionne Révéler les bombes et utilise-le pour découvrir un danger caché.",
+  "tutorial.path": "Utilise Chemin sûr pour découvrir un itinéraire sans bombes.",
+  "tutorial.relic": "Mine le rocher indiqué pour trouver une relique. Elles servent aux améliorations permanentes.",
+  "tutorial.exit": "Brise le rocher indiqué pour découvrir la sortie.",
+  "tutorial.leave": "Sélectionne la sortie. En campagne, tu peux continuer à explorer avant de partir.",
+  "tutorial.completeTitle": "Entraînement terminé",
+  "tutorial.lobby": "Choisis une amélioration. Entre les grottes, la boutique vend des objets contre des pièces et des améliorations contre des reliques.",
+  "tutorial.finish": "Terminer le tutoriel",
+
   // --- marque et menu -----------------------------------------------------
   'menu.kicker': 'ArchangelSoft',
   'menu.taglineTail': 'aucune seconde chance',

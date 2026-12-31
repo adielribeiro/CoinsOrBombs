@@ -1,5 +1,21 @@
 /** Español. */
 export default {
+  // Tutorial
+  "tutorial.title": "Tutorial",
+  "tutorial.training": "Entrenamiento",
+  "tutorial.skip": "Saltar tutorial",
+  "tutorial.coin": "Haz clic o toca la roca marcada hasta romperla, o apunta y confirma con el mando. Mina junto a la zona abierta.",
+  "tutorial.bomb": "Rompe la siguiente roca: una bomba reduce tu vida. Observa el contador de bombas.",
+  "tutorial.heal": "Selecciona la poción de vida y pulsa Usar.",
+  "tutorial.reveal": "Selecciona Revelar bombas y pulsa Usar para descubrir un peligro oculto.",
+  "tutorial.path": "Usa Camino seguro para descubrir una ruta sin bombas.",
+  "tutorial.relic": "Mina la roca marcada y encuentra una reliquia. Sirve para mejoras permanentes.",
+  "tutorial.exit": "Rompe la roca marcada para descubrir la salida.",
+  "tutorial.leave": "Selecciona la salida. En la campaña puedes seguir explorando antes de salir.",
+  "tutorial.completeTitle": "Entrenamiento completado",
+  "tutorial.lobby": "Elige una mejora. Entre cuevas, la tienda vende útiles por monedas y mejoras por reliquias.",
+  "tutorial.finish": "Terminar tutorial",
+
   // --- marca y menú -------------------------------------------------------
   'menu.kicker': 'ArchangelSoft',
   'menu.taglineTail': 'sin segunda oportunidad',

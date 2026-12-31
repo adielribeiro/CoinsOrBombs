@@ -11,6 +11,22 @@
  * `few` ou `many`.
  */
 export default {
+  // Tutorial
+  "tutorial.title": "Samouczek",
+  "tutorial.training": "Trening",
+  "tutorial.skip": "Pomiń samouczek",
+  "tutorial.coin": "Klikaj lub dotykaj wskazanej skały aż pęknie albo wyceluj i potwierdź padem. Wydobywaj przy otwartej krawędzi.",
+  "tutorial.bomb": "Rozbij następną skałę: bomba odbiera życie. Obserwuj licznik bomb.",
+  "tutorial.heal": "Wybierz miksturę życia i naciśnij Użyj.",
+  "tutorial.reveal": "Wybierz Odkryj bomby i naciśnij Użyj, aby ujawnić ukryte zagrożenie.",
+  "tutorial.path": "Użyj Bezpiecznej ścieżki, aby odkryć drogę bez bomb.",
+  "tutorial.relic": "Rozbij wskazaną skałę i znajdź relikt. Relikty służą do trwałych ulepszeń.",
+  "tutorial.exit": "Rozbij wskazaną skałę, aby odkryć wyjście.",
+  "tutorial.leave": "Wybierz wyjście. W kampanii możesz wcześniej kontynuować eksplorację.",
+  "tutorial.completeTitle": "Trening ukończony",
+  "tutorial.lobby": "Wybierz ulepszenie. Między jaskiniami sklep sprzedaje przedmioty za monety i ulepszenia za relikty.",
+  "tutorial.finish": "Zakończ samouczek",
+
   // --- marka i menu --------------------------------------------------------
   'menu.kicker': 'ArchangelSoft',
   'menu.taglineTail': 'bez drugiej szansy',

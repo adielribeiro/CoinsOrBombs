@@ -9,6 +9,22 @@
  * 界面的常态，玩家看的是意思，不是词汇的来历。
  */
 export default {
+  // Tutorial
+  "tutorial.title": "教程",
+  "tutorial.training": "训练",
+  "tutorial.skip": "跳过教程",
+  "tutorial.coin": "连续点击或轻触标记的岩石，或用手柄瞄准并确认，直到岩石破碎。记住只能开采开放区域的边缘。",
+  "tutorial.bomb": "打碎下一块岩石：炸弹会扣除生命值。留意炸弹计数。",
+  "tutorial.heal": "选择生命药水，然后点击使用。",
+  "tutorial.reveal": "选择揭示炸弹并点击使用，找出隐藏的危险。",
+  "tutorial.path": "使用安全路径，找出没有炸弹的路线。",
+  "tutorial.relic": "开采标记的岩石，找到遗物。遗物可用于永久升级。",
+  "tutorial.exit": "打碎标记的岩石，找到出口。",
+  "tutorial.leave": "选择出口。在战役中，你可以选择继续探索再离开。",
+  "tutorial.completeTitle": "训练完成",
+  "tutorial.lobby": "选择一项升级。洞穴之间可在商店用金币购买道具，用遗物购买永久升级。",
+  "tutorial.finish": "完成教程",
+
   // --- 品牌与菜单 ---------------------------------------------------------
   'menu.kicker': 'ArchangelSoft',
   'menu.taglineTail': '没有第二次机会',
