@@ -1,11 +1,31 @@
-import React from "react";
+import React, { useLayoutEffect, useRef } from "react";
+import TutorialPanel from "./TutorialPanel.jsx";
 import { capacidadeDeUtilitarios, hasUtilitySpace, utilityCount } from "../game/challenges.js";
 import { UPGRADE_IDS, UPGRADES, chaveDoProximoBeneficio, custoDoProximoNivel, nivelDe, nivelMaximo } from "../game/melhorias.js";
 
-export default function UtilityShop({ t, gameState, utilityCatalog, saldoReliquias, setShowUtilityShopModal, buyUtility, sellUtility, buyUpgrade }) {
+export default function UtilityShop({ t, gameState, utilityCatalog, saldoReliquias, closeShop, buyUtility, sellUtility, buyUpgrade, tutorialGuide, skipTutorial }) {
+  const modalRef = useRef(null);
+  const stage = tutorialGuide?.id;
+  useLayoutEffect(() => {
+    if (!stage) return;
+    const modal = modalRef.current;
+    if (!modal) return;
+    if (stage === 'close') {
+      modal.scrollTop = 0;
+      return;
+    }
+    const target = modal.querySelector('[data-tutorial-focus]');
+    if (!target) return;
+    // Em uma tela baixa, traz o balão E a ação para dentro da loja rolável.
+    const rect = target.getBoundingClientRect();
+    const container = modal.getBoundingClientRect();
+    const top = rect.top - container.top + modal.scrollTop;
+    modal.scrollTop = Math.max(0, top - Math.max(8, (modal.clientHeight - rect.height) / 2));
+  }, [stage]);
+
   return (
-          <div className="utility-shop-modal-overlay" data-tela="utilitaria" onClick={() => setShowUtilityShopModal(false)}>
-            <div className="utility-shop-modal" onClick={(event) => event.stopPropagation()}>
+          <div className="utility-shop-modal-overlay" data-tela="utilitaria" onClick={closeShop}>
+            <div className="utility-shop-modal" ref={modalRef} onClick={(event) => event.stopPropagation()}>
               <div className="utility-shop-modal-header">
                 <div>
                   <h2>{t('shop.title')}</h2>
@@ -18,14 +38,19 @@ export default function UtilityShop({ t, gameState, utilityCatalog, saldoReliqui
                 </div>
 
                 <button
-                  className="utility-shop-close-btn"
+                  className={`utility-shop-close-btn ${stage === "close" ? "tutorial-button-target" : ""}`}
                   type="button"
-                  onClick={() => setShowUtilityShopModal(false)}
+                  onClick={closeShop}
                 >
                   {t('common.close')}
                 </button>
               </div>
 
+              {stage === 'close' && (
+                <div className="tutorial-shop-close-guide">
+                  <TutorialPanel t={t} step={tutorialGuide} skipTutorial={skipTutorial} direction="up" />
+                </div>
+              )}
               <div className="utility-shop-line">
                 {utilityCatalog.map((utility) => {
                   const hasSpace = hasUtilitySpace(
@@ -34,9 +59,12 @@ export default function UtilityShop({ t, gameState, utilityCatalog, saldoReliqui
     );
                   const canBuy = hasSpace && gameState.coins >= utility.cost;
                   const owned = gameState.utilities?.[utility.id] ?? 0;
+                  const guidedBuy = stage === 'buy' && tutorialGuide.target === utility.id;
+                  const guidedSell = stage === 'sell' && tutorialGuide.target === utility.id;
 
                   return (
-                    <div key={utility.id} className="utility-shop-pill">
+                    <div key={utility.id} className="utility-shop-pill"
+                      data-tutorial-focus={guidedBuy || guidedSell ? 'true' : undefined}>
                       <div className="utility-shop-pill-top">
                         <span className="utility-shop-pill-icon">{utility.icon}</span>
                         <div className="utility-shop-pill-text">
@@ -46,15 +74,26 @@ export default function UtilityShop({ t, gameState, utilityCatalog, saldoReliqui
                       </div>
 
                       <p>{utility.description}</p>
-
+                      {(guidedBuy || guidedSell) && <TutorialPanel t={t} step={tutorialGuide} skipTutorial={skipTutorial} />}
                       <div className="shop-action-row">
                         <button
-                          className="shop-buy-btn"
+                          className={`shop-buy-btn ${guidedBuy ? "tutorial-button-target" : ""}`}
                           type="button"
                           onClick={() => buyUtility(utility)}
-                          disabled={!canBuy}
+                          disabled={!canBuy || Boolean(stage && !guidedBuy)}
                         >
                           {t('shop.buy', { n: utility.cost })}
+                        </button>
+
+                        <button
+                          className={`shop-sell-btn ${guidedSell ? "tutorial-button-target" : ""}`}
+                          type="button"
+                          onClick={() => sellUtility(utility)}
+                          disabled={owned <= 0 || Boolean(stage && !guidedSell)}
+                        >
+                          {owned > 0
+                            ? t('shop.sell', { n: Math.max(1, Math.floor(utility.cost / 2)) })
+                            : t('shop.empty')}
                         </button>
 
                         {!canBuy && (
@@ -62,17 +101,6 @@ export default function UtilityShop({ t, gameState, utilityCatalog, saldoReliqui
                             {!hasSpace ? t('challenge.bagFull') : t('shop.missing', { n: utility.cost - gameState.coins })}
                           </small>
                         )}
-
-                        <button
-                          className="shop-sell-btn"
-                          type="button"
-                          onClick={() => sellUtility(utility)}
-                          disabled={owned <= 0}
-                        >
-                          {owned > 0
-                            ? t('shop.sell', { n: Math.max(1, Math.floor(utility.cost / 2)) })
-                            : t('shop.empty')}
-                        </button>
                       </div>
                     </div>
                   );
@@ -100,12 +128,16 @@ export default function UtilityShop({ t, gameState, utilityCatalog, saldoReliqui
                   const noMaximo = custo === null;
                   const podeComprar = !noMaximo && saldoReliquias >= custo;
                   const beneficio = chaveDoProximoBeneficio(id, nivel);
+                  const guidedUpgrade = stage === 'upgrade' && tutorialGuide.target === id;
 
                   return (
-                    <div
-                      key={id}
-                      className={`shop-upgrade-row${noMaximo ? ' no-maximo' : ''}`}
-                    >
+                    <div key={id} data-tutorial-focus={guidedUpgrade ? 'true' : undefined}>
+                      {guidedUpgrade && (
+                        <div className="tutorial-shop-upgrade-guide">
+                          <TutorialPanel t={t} step={tutorialGuide} skipTutorial={skipTutorial} />
+                        </div>
+                      )}
+                      <div className={`shop-upgrade-row${noMaximo ? ' no-maximo' : ''}`}>
                       <span className="shop-upgrade-icon" aria-hidden="true">
                         {UPGRADES[id].icon}
                       </span>
@@ -134,10 +166,10 @@ export default function UtilityShop({ t, gameState, utilityCatalog, saldoReliqui
 
                       <div className="shop-upgrade-action">
                         <button
-                          className="shop-buy-btn"
+                          className={`shop-buy-btn ${guidedUpgrade ? "tutorial-button-target" : ""}`}
                           type="button"
                           onClick={() => buyUpgrade(id)}
-                          disabled={noMaximo || !podeComprar}
+                          disabled={noMaximo || !podeComprar || Boolean(stage && !guidedUpgrade)}
                         >
                           {noMaximo ? t('shop.maxLevel') : t('shop.buyNext', { n: custo })}
                         </button>
@@ -150,6 +182,7 @@ export default function UtilityShop({ t, gameState, utilityCatalog, saldoReliqui
                           </small>
                         )}
                       </div>
+                    </div>
                     </div>
                   );
                 })}

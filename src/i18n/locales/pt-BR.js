@@ -26,6 +26,14 @@ export default {
   "tutorial.useSelected": "Agora, pressione Usar.",
   "tutorial.completeTitle": "Treinamento concluído",
   "tutorial.lobby": "Escolha uma melhoria. Entre cavernas, a loja permite comprar utilitários com moedas e melhorias com relíquias.",
+  "tutorial.lobbyReward": "Escolha uma carta grátis. Ela dura até morrer; a última de cada bioma é permanente.",
+  "tutorial.lobbyShop": "Trocar cartas custa moedas. Abra a loja para praticar.",
+  "tutorial.shopBuy": "Você recebeu moedas e relíquias de treino. Compre uma poção com moedas.",
+  "tutorial.shopSell": "Você pode revender por cerca de metade do preço. Venda a poção.",
+  "tutorial.shopUpgrade": "Relíquias compram níveis permanentes. Melhore a Vida para ganhar +1 de vida máxima.",
+  "tutorial.shopClose": "Melhoria comprada! Ela permanece mesmo após morrer. Feche a loja.",
+  "tutorial.lobbyFinish": "A carta é aplicada ao avançar. Os recursos e melhorias deste treino não vão para a campanha.",
+  "tutorial.shopReopen": "Reabra a loja para continuar o treino.",
   "tutorial.finish": "Concluir tutorial",
 
   // --- marca e menu -------------------------------------------------------

@@ -3,6 +3,14 @@
 Formato basado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 Este projeto segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.4.3] — 2026-12-31
+
+### Adicionado
+- Sete etapas no lobby e na loja: escolha da carta, abertura da loja, compra, revenda, melhoria permanente, fechamento e conclusão.
+- Balões contextuais, setas e destaque dos botões em cada etapa, com rolagem do painel da loja para o alvo.
+- Saldo de treinamento concedido uma única vez, baseado nos preços reais; compras usam as regras normais e são descartadas junto do tutorial.
+- Explicação da diferença entre cartas temporárias, cartas permanentes de fim de bioma e melhorias adquiridas com relíquias.
+
 ## [0.4.2] — 2026-12-31
 
 ### Alterado

@@ -8,7 +8,7 @@ import * as progression from '../src/game/progression.js';
 import * as helpers from '../src/game/systems/helpers.js';
 import * as config from '../src/game/config.js';
 import * as caminho from '../src/game/systems/caminhoSeguro.js';
-import { nivelDe } from '../src/game/melhorias.js';
+import { nivelDe, custoDoProximoNivel, comprarMelhoria } from '../src/game/melhorias.js';
 import { estadoInicial, PERSISTENTE, criarJogo, gravarEstadoDoJogo, lerJogo } from '../src/game/saves.js';
 import { t, createTranslator, LOCALES } from '../src/i18n/index.js';
 
@@ -60,6 +60,10 @@ test('cada etapa possui tradução nos dez idiomas', () => {
   for (const locale of LOCALES) {
     const translate = createTranslator(locale.id);
     assert.ok(!translate('tutorial.useSelected').includes('tutorial.useSelected'), locale.id);
+    for (const step of tutorial.TUTORIAL_LOBBY_STEPS) {
+      assert.ok(!translate('tutorial.' + step.key).includes('tutorial.' + step.key), locale.id);
+    }
+    assert.ok(!translate('tutorial.shopReopen').includes('tutorial.shopReopen'), locale.id);
     for (const step of tutorial.TUTORIAL_STEPS) {
       const key = 'tutorial.' + step.id;
       assert.ok(!translate(key).includes(key), locale.id + ': ' + key);
@@ -136,6 +140,7 @@ test('tutorial completo: moeda, dano, cura, revelação, rota, relíquia e saíd
   assert.ok(events.some(e => e.type === 'cob-exit-decision'));
   scene.openLobby('exit', 'tutorial', 2);
   assert.equal(scene.metaState.tutorialStep, 'lobby');
+  assert.equal(scene.metaState.tutorialLobbyStep, 'reward');
   assert.equal(scene.metaState.stats.totalCavesCleared, 0, 'treino não conta como cave');
   assert.equal(scene.clearedCaves.size, 0);
   assert.equal(scene.metaState.inLobby, true);
@@ -178,4 +183,47 @@ test('seta e contorno seguem o alvo e são removidos ao passar para um utilitár
   assert.equal(scene.tutorialTargetMarker, null);
   assert.ok(secondArrow.destroyed);
   assert.equal(drawn.length, 4);
+});
+
+test('treino da loja avança na ordem e concede o crédito uma única vez', () => {
+  const initial = { ...tutorial.createTutorialState(estadoInicial()), inLobby: true,
+    tutorialStep: 'lobby', tutorialLobbyStep: 'reward', coins: 1, relics: 1 };
+  assert.equal(tutorial.TUTORIAL_TOTAL_STEPS, 15);
+  assert.equal(tutorial.tutorialLobbyAllows(initial, 'finish'), false);
+  assert.equal(tutorial.beginTutorialShop(initial, { coins: 10, relics: 3 }), initial);
+  const chosen = tutorial.advanceTutorialLobby(initial, 'reward');
+  assert.equal(chosen.tutorialLobbyStep, 'shop');
+  const granted = tutorial.beginTutorialShop(chosen, { coins: 10, relics: 3 });
+  assert.equal(granted.tutorialLobbyStep, 'buy');
+  assert.equal(granted.coins, 11);
+  assert.equal(granted.relics, 4);
+  assert.equal(tutorial.beginTutorialShop(granted, { coins: 10, relics: 3 }), granted);
+  assert.equal(tutorial.advanceTutorialLobby(granted, 'buy', 'safePath'), granted);
+  assert.equal(tutorial.advanceTutorialLobby(granted, 'sell', 'lifePotion'), granted);
+  const bought = tutorial.advanceTutorialLobby(granted, 'buy', 'lifePotion');
+  assert.equal(bought.tutorialLobbyStep, 'sell');
+  const sold = tutorial.advanceTutorialLobby(bought, 'sell', 'lifePotion');
+  assert.equal(sold.tutorialLobbyStep, 'upgrade');
+  assert.equal(tutorial.advanceTutorialLobby(sold, 'upgrade', 'pickaxe'), sold);
+  const price = custoDoProximoNivel('health', nivelDe(sold, 'health'));
+  assert.equal(price, 3);
+  const purchase = comprarMelhoria(sold, 'health');
+  assert.ok(purchase.ok);
+  const upgraded = tutorial.advanceTutorialLobby({ ...sold, ...purchase.niveis, relics: purchase.relics }, 'upgrade', 'health');
+  assert.equal(nivelDe(upgraded, 'health'), 1);
+  assert.equal(upgraded.relics, 1);
+  assert.equal(upgraded.tutorialLobbyStep, 'close');
+  assert.equal(tutorial.tutorialLobbyAllows(upgraded, 'finish'), false);
+  const finished = tutorial.advanceTutorialLobby(upgraded, 'close');
+  assert.equal(finished.tutorialLobbyStep, 'finish');
+  assert.equal(tutorial.tutorialLobbyAllows(finished, 'finish'), true);
+  assert.equal(tutorial.advanceTutorialLobby(finished, 'close'), finished);
+  assert.equal(PERSISTENTE.includes('tutorialLobbyStep'), false);
+});
+
+test('ações do guia não interferem no lobby de campanha nem liberam crédito', () => {
+  const campaign = { ...estadoInicial(), inLobby: true };
+  assert.equal(tutorial.tutorialLobbyStep(campaign), null);
+  assert.equal(tutorial.advanceTutorialLobby(campaign, 'reward'), campaign);
+  assert.equal(tutorial.beginTutorialShop(campaign, { coins: 10, relics: 3 }), campaign);
 });

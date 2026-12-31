@@ -15,6 +15,14 @@ export default {
   "tutorial.useSelected": "Ora premi Usa.",
   "tutorial.completeTitle": "Addestramento completato",
   "tutorial.lobby": "Scegli un miglioramento. Tra le caverne, il negozio vende strumenti per monete e miglioramenti per reliquie.",
+  "tutorial.lobbyReward": "Scegli una carta gratuita. Dura fino alla morte; l’ultima di ogni bioma è permanente.",
+  "tutorial.lobbyShop": "Cambiare le carte costa monete. Apri il negozio per esercitarti.",
+  "tutorial.shopBuy": "Hai ricevuto monete e reliquie di prova. Compra una pozione con monete.",
+  "tutorial.shopSell": "Puoi rivendere gli oggetti per circa metà del prezzo. Vendi la pozione.",
+  "tutorial.shopUpgrade": "Le reliquie comprano livelli permanenti. Migliora la vita per ottenere +1 di salute massima.",
+  "tutorial.shopClose": "Miglioramento acquistato! Rimane dopo la morte. Chiudi il negozio.",
+  "tutorial.lobbyFinish": "La carta si applica quando avanzi. Risorse e miglioramenti di prova non passano alla campagna.",
+  "tutorial.shopReopen": "Riapri il negozio per continuare l’addestramento.",
   "tutorial.finish": "Termina tutorial",
 
   // --- marchio e menu -----------------------------------------------------

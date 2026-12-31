@@ -4,7 +4,7 @@
 
 **Minere moedas. Desvie das bombas. Encontre a saída.**
 
-Versão **0.4.2** · ArchangelSoft
+Versão **0.4.3** · ArchangelSoft
 
 Jogo isométrico de mineração e risco — cada rocha esconde uma moeda, uma
 relíquia, uma bomba ou a saída da caverna.
@@ -64,7 +64,9 @@ arriscar antes de achar a saída.
 
 Ao selecionar **Jogar** pela primeira vez, uma caverna de treinamento ensina
 mineração, moedas, bombas, vida, as três poções, relíquias, saída e melhorias.
-O mapa é fixo, com ações guiadas e opção de pular. **Tutorial** fica disponível
+São 15 etapas: oito de mineração e sete no lobby e na loja, com prática de
+compra, revenda e melhoria permanente. O mapa é fixo, com ações guiadas e
+opção de pular. **Tutorial** fica disponível
 no menu principal para repetir o treino a qualquer momento.
 
 O tutorial não conta como uma das 60 caves: nenhum recurso, melhoria ou

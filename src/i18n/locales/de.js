@@ -15,6 +15,14 @@ export default {
   "tutorial.useSelected": "Drücke jetzt Benutzen.",
   "tutorial.completeTitle": "Training abgeschlossen",
   "tutorial.lobby": "Wähle eine Verbesserung. Zwischen Höhlen kannst du im Laden Hilfsmittel für Münzen und Verbesserungen für Relikte kaufen.",
+  "tutorial.lobbyReward": "Wähle eine kostenlose Karte. Sie gilt bis zum Tod; die letzte jedes Bioms ist dauerhaft.",
+  "tutorial.lobbyShop": "Neue Karten kosten Münzen. Öffne den Laden zum Üben.",
+  "tutorial.shopBuy": "Du hast Trainingsmünzen und Relikte erhalten. Kaufe einen Trank mit Münzen.",
+  "tutorial.shopSell": "Du kannst Gegenstände für etwa den halben Preis verkaufen. Verkaufe den Trank.",
+  "tutorial.shopUpgrade": "Relikte kaufen dauerhafte Stufen. Verbessere Leben für +1 maximale LP.",
+  "tutorial.shopClose": "Verbesserung gekauft! Sie bleibt nach dem Tod erhalten. Schließe den Laden.",
+  "tutorial.lobbyFinish": "Die Karte wird beim Weitergehen angewendet. Trainingsressourcen und -verbesserungen werden nicht in die Kampagne übernommen.",
+  "tutorial.shopReopen": "Öffne den Laden erneut, um weiter zu üben.",
   "tutorial.finish": "Tutorial beenden",
 
   // --- Marke und Menü -----------------------------------------------------

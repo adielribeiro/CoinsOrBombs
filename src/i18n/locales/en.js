@@ -15,6 +15,14 @@ export default {
   "tutorial.useSelected": "Now press Use.",
   "tutorial.completeTitle": "Training complete",
   "tutorial.lobby": "Choose an upgrade. Between caves, the shop sells utilities for coins and permanent upgrades for relics.",
+  "tutorial.lobbyReward": "Choose a free card. It lasts until death; the last card in each biome is permanent.",
+  "tutorial.lobbyShop": "Rerolling cards costs coins. Open the shop to practice.",
+  "tutorial.shopBuy": "You received training coins and relics. Buy a potion with coins.",
+  "tutorial.shopSell": "You can sell items for about half their price. Sell the potion.",
+  "tutorial.shopUpgrade": "Relics buy permanent levels. Upgrade Health to gain +1 maximum HP.",
+  "tutorial.shopClose": "Upgrade purchased! It survives death. Close the shop.",
+  "tutorial.lobbyFinish": "Your card is applied when you advance. Training resources and upgrades do not carry over to the campaign.",
+  "tutorial.shopReopen": "Reopen the shop to continue training.",
   "tutorial.finish": "Finish tutorial",
 
   // --- brand and menu -----------------------------------------------------

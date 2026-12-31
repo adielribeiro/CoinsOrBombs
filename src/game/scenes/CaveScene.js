@@ -2732,6 +2732,7 @@ export class CaveScene extends Phaser.Scene {
 
     if (this.metaState.tutorialStep) {
       this.metaState.tutorialStep = 'lobby';
+      this.metaState.tutorialLobbyStep = 'reward';
       this.clearTutorialTarget();
     }
     this.metaState.inLobby = true;

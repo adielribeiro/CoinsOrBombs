@@ -14,6 +14,44 @@ export const TUTORIAL_STEPS = Object.freeze([
   { id: 'leave', tile: { col: 4, row: 1 } }
 ]);
 
+// Etapas do lobby usam as mesmas transações e o mesmo catálogo da campanha.
+export const TUTORIAL_LOBBY_STEPS = Object.freeze([
+  { id: 'reward', key: 'lobbyReward' },
+  { id: 'shop', key: 'lobbyShop' },
+  { id: 'buy', key: 'shopBuy', target: 'lifePotion' },
+  { id: 'sell', key: 'shopSell', target: 'lifePotion' },
+  { id: 'upgrade', key: 'shopUpgrade', target: 'health' },
+  { id: 'close', key: 'shopClose' },
+  { id: 'finish', key: 'lobbyFinish' }
+]);
+export const TUTORIAL_TOTAL_STEPS = TUTORIAL_STEPS.length + TUTORIAL_LOBBY_STEPS.length;
+
+export function tutorialLobbyStep(state) {
+  if (state?.tutorialStep !== 'lobby') return null;
+  return TUTORIAL_LOBBY_STEPS.find(step => step.id === state.tutorialLobbyStep) ?? TUTORIAL_LOBBY_STEPS[0];
+}
+
+export function tutorialLobbyAllows(state, action, target) {
+  const step = tutorialLobbyStep(state);
+  return Boolean(step && step.id === action && (!step.target || step.target === target));
+}
+
+export function advanceTutorialLobby(state, action, target) {
+  if (!tutorialLobbyAllows(state, action, target) || action === 'finish') return state;
+  const index = TUTORIAL_LOBBY_STEPS.findIndex(step => step.id === action);
+  return { ...state, tutorialLobbyStep: TUTORIAL_LOBBY_STEPS[index + 1].id };
+}
+
+// Crédito de treino só no primeiro acesso à loja, calculado pelos preços reais.
+export function beginTutorialShop(state, { coins, relics }) {
+  if (!tutorialLobbyAllows(state, 'shop')) return state;
+  return {
+    ...advanceTutorialLobby(state, 'shop'),
+    coins: (state.coins ?? 0) + coins,
+    relics: (state.relics ?? 0) + relics
+  };
+}
+
 export function tutorialStep(id) {
   return TUTORIAL_STEPS.find(step => step.id === id) ?? null;
 }
@@ -72,6 +110,7 @@ export function createTutorialState(base) {
     ...base,
     dev: false,
     tutorialStep: TUTORIAL_STEPS[0].id,
+    tutorialLobbyStep: null,
     utilities: { lifePotion: 1, revealBomb: 1, safePath: 1 },
     relicasPorCave: { '1': { total: 1, coletadas: 0 } }
   };

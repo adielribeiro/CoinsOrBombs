@@ -26,6 +26,14 @@ export default {
   "tutorial.useSelected": "Teraz naciśnij Użyj.",
   "tutorial.completeTitle": "Trening ukończony",
   "tutorial.lobby": "Wybierz ulepszenie. Między jaskiniami sklep sprzedaje przedmioty za monety i ulepszenia za relikty.",
+  "tutorial.lobbyReward": "Wybierz darmową kartę. Działa do śmierci; ostatnia w każdym biomie jest trwała.",
+  "tutorial.lobbyShop": "Wymiana kart kosztuje monety. Otwórz sklep, aby poćwiczyć.",
+  "tutorial.shopBuy": "Otrzymano monety i relikty treningowe. Kup miksturę za monety.",
+  "tutorial.shopSell": "Przedmioty można sprzedać za około połowę ceny. Sprzedaj miksturę.",
+  "tutorial.shopUpgrade": "Relikty kupują trwałe poziomy. Ulepsz życie, aby zyskać +1 maks. zdrowia.",
+  "tutorial.shopClose": "Ulepszenie kupione! Pozostaje po śmierci. Zamknij sklep.",
+  "tutorial.lobbyFinish": "Karta działa po przejściu dalej. Zasoby i ulepszenia treningowe nie przechodzą do kampanii.",
+  "tutorial.shopReopen": "Otwórz sklep ponownie, aby kontynuować trening.",
   "tutorial.finish": "Zakończ samouczek",
 
   // --- marka i menu --------------------------------------------------------

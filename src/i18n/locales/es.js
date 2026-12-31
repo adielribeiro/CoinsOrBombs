@@ -15,6 +15,14 @@ export default {
   "tutorial.useSelected": "Ahora pulsa Usar.",
   "tutorial.completeTitle": "Entrenamiento completado",
   "tutorial.lobby": "Elige una mejora. Entre cuevas, la tienda vende útiles por monedas y mejoras por reliquias.",
+  "tutorial.lobbyReward": "Elige una carta gratis. Dura hasta morir; la última de cada bioma es permanente.",
+  "tutorial.lobbyShop": "Cambiar las cartas cuesta monedas. Abre la tienda para practicar.",
+  "tutorial.shopBuy": "Has recibido monedas y reliquias de entrenamiento. Compra una poción con monedas.",
+  "tutorial.shopSell": "Puedes vender objetos por aproximadamente la mitad de su precio. Vende la poción.",
+  "tutorial.shopUpgrade": "Las reliquias compran niveles permanentes. Mejora la vida para ganar +1 de vida máxima.",
+  "tutorial.shopClose": "¡Mejora comprada! Se conserva tras morir. Cierra la tienda.",
+  "tutorial.lobbyFinish": "La carta se aplica al avanzar. Los recursos y mejoras del entrenamiento no pasan a la campaña.",
+  "tutorial.shopReopen": "Vuelve a abrir la tienda para continuar el entrenamiento.",
   "tutorial.finish": "Terminar tutorial",
 
   // --- marca y menú -------------------------------------------------------

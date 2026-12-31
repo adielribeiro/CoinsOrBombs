@@ -24,6 +24,14 @@ export default {
   "tutorial.useSelected": "次に使うを押そう。",
   "tutorial.completeTitle": "練習完了",
   "tutorial.lobby": "強化を1つ選ぼう。洞窟の間のショップではコインで道具、遺物で永続強化を購入できる。",
+  "tutorial.lobbyReward": "無料のカードを1枚選ぼう。効果は死亡まで。各バイオームの最後のカードは永続する。",
+  "tutorial.lobbyShop": "カードの引き直しにはコインが必要。ショップを開いて練習しよう。",
+  "tutorial.shopBuy": "練習用のコインと遺物を受け取った。コインで回復薬を買おう。",
+  "tutorial.shopSell": "道具は約半額で売却できる。回復薬を売ろう。",
+  "tutorial.shopUpgrade": "遺物で永続強化を購入できる。体力を強化して最大HPを1増やそう。",
+  "tutorial.shopClose": "強化を購入した！死亡しても残る。ショップを閉じよう。",
+  "tutorial.lobbyFinish": "先へ進むとカードが適用される。練習の資源と強化は本編に引き継がれない。",
+  "tutorial.shopReopen": "ショップを開き直して練習を続けよう。",
   "tutorial.finish": "チュートリアルを終了",
 
   // --- ブランドとメニュー ---------------------------------------------------

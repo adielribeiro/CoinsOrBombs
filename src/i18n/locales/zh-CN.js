@@ -24,6 +24,14 @@ export default {
   "tutorial.useSelected": "现在点击使用。",
   "tutorial.completeTitle": "训练完成",
   "tutorial.lobby": "选择一项升级。洞穴之间可在商店用金币购买道具，用遗物购买永久升级。",
+  "tutorial.lobbyReward": "选择一张免费卡牌。效果持续至死亡；每个生物群系最后一张卡是永久的。",
+  "tutorial.lobbyShop": "更换卡牌需要金币。打开商店练习。",
+  "tutorial.shopBuy": "你获得了训练金币和遗物。用金币购买药水。",
+  "tutorial.shopSell": "道具可以约半价出售。卖出药水。",
+  "tutorial.shopUpgrade": "遗物用于永久升级。升级生命，获得+1生命上限。",
+  "tutorial.shopClose": "升级成功！死亡后仍然保留。关闭商店。",
+  "tutorial.lobbyFinish": "进入下一关时卡牌生效。训练资源和升级不会带入战役。",
+  "tutorial.shopReopen": "重新打开商店以继续训练。",
   "tutorial.finish": "完成教程",
 
   // --- 品牌与菜单 ---------------------------------------------------------

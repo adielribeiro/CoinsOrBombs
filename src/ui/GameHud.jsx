@@ -1,5 +1,5 @@
 import React from "react";
-import { TUTORIAL_STEPS, tutorialStep } from "../game/tutorial.js";
+import { TUTORIAL_STEPS, TUTORIAL_TOTAL_STEPS, tutorialStep } from "../game/tutorial.js";
 
 export default function GameHud({ t, hudRef, activeProgress, activeBiome, pulsingPill, gameState, saldoReliquias, utilityCatalog, selectedUtility, setSelectedUtility, useUtility, skipTutorial }) {
   const step = tutorialStep(gameState.tutorialStep);
@@ -107,7 +107,7 @@ export default function GameHud({ t, hudRef, activeProgress, activeBiome, pulsin
                 <div className={`tutorial-guide-area ${guidedUtility ? "guide-utility" : "guide-map"}`}>
                   <div className="tutorial-guide">
                     <div className="tutorial-guide-header">
-                      <span className="tutorial-step">{t('tutorial.title')} · {TUTORIAL_STEPS.indexOf(step) + 1}/{TUTORIAL_STEPS.length}</span>
+                      <span className="tutorial-step">{t('tutorial.title')} · {TUTORIAL_STEPS.indexOf(step) + 1}/{TUTORIAL_TOTAL_STEPS}</span>
                       <button type="button" className="tutorial-skip" onClick={skipTutorial}>{t('tutorial.skip')}</button>
                     </div>
                     <p role="status" aria-live="polite" aria-atomic="true">

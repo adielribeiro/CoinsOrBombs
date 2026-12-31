@@ -1,6 +1,7 @@
 import SettingsPanel from './ui/SettingsPanel.jsx';
 import GameHud from "./ui/GameHud.jsx";
-import { TUTORIAL_STORAGE_KEY, createTutorialState, shouldOfferTutorial } from './game/tutorial.js';
+import { TUTORIAL_STORAGE_KEY, createTutorialState, shouldOfferTutorial, tutorialLobbyStep, tutorialLobbyAllows, advanceTutorialLobby, beginTutorialShop } from './game/tutorial.js';
+import TutorialPanel from './ui/TutorialPanel.jsx';
 import UtilityShop from "./ui/UtilityShop.jsx";
 import { SETTINGS_STORAGE_KEY, PROFILE_STORAGE_KEY, DEFAULT_SETTINGS, readSettings, readStorage, writeStorage, isCoarsePointerDevice, prefersReducedMotion, buildSceneSettings, needsLandscapeGate, tryLockLandscape } from './ui/settings.js';
 import packageMetadata from '../package.json';
@@ -10,6 +11,7 @@ import { createGame } from './game/createGame.js';
 import { duracaoDaCarta } from './game/cartaFinal.js';
 import {
   comprarMelhoria,
+  custoDoProximoNivel,
   nivelDe,
   saldoDeReliquias
 } from './game/melhorias.js';
@@ -122,6 +124,7 @@ const firstBiome = getBiomeForCave(1);
 
 const initialState = {
   tutorialStep: null,
+  tutorialLobbyStep: null,
   screen: 'cave',
   cave: 1,
   hp: 2,
@@ -344,8 +347,11 @@ export default function App() {
   const ponteiroRef = useRef(null);
   const stateRef = useRef(initialState);
   const hudRef = useRef(null);
+  const lobbyModalRef = useRef(null);
 
   const [gameState, setGameState] = useState(initialState);
+  const lobbyGuide = tutorialLobbyStep(gameState);
+  const lobbyGuideId = lobbyGuide?.id;
   const [selectedUtility, setSelectedUtility] = useState(null);
   const [rewardOptions, setRewardOptions] = useState([]);
   const [selectedRewardId, setSelectedRewardId] = useState(null);
@@ -652,7 +658,7 @@ export default function App() {
   const fecharTelaPeloNome = (nome) => {
     if (nome === 'final') fecharFinale();
     else if (nome === 'saida') setShowExitDecision(false);
-    else if (nome === 'utilitaria') setShowUtilityShopModal(false);
+    else if (nome === 'utilitaria') closeLobbyShop();
     else if (nome === 'bioma') setShowBiomeSelect(false);
     else if (nome === 'jogos') setShowSaves(false);
     else if (nome === 'idioma') setShowLanguage(false);
@@ -1227,7 +1233,7 @@ export default function App() {
     setRewardRefreshCost(10);
     setToast(null);
     // A campanha não recebe nenhuma moeda, estatística ou melhoria do treino.
-    const restored = { ...previous.state, tutorialStep: null };
+    const restored = { ...previous.state, tutorialStep: null, tutorialLobbyStep: null };
     syncLocalState(restored);
     setEntryPhase(ENTRY_PHASE.MENU);
     window.dispatchEvent(new CustomEvent('cob-restart-run', { detail: { ...restored, purchased: [] } }));
@@ -1481,10 +1487,49 @@ export default function App() {
     finalizeCaveEntry(nextState);
   };
 
+  const syncTutorialLobby = (nextState) => {
+    syncLocalState(nextState);
+    window.dispatchEvent(new CustomEvent('cob-buy-utility', {
+      detail: { state: nextState, purchased: [] }
+    }));
+  };
+
+  const selectLobbyReward = (id) => {
+    if (!rewardOptions.some(reward => reward.id === id)) return;
+    setSelectedRewardId(id);
+    const base = stateRef.current;
+    if (tutorialLobbyAllows(base, 'reward')) {
+      syncTutorialLobby(advanceTutorialLobby(base, 'reward'));
+    }
+  };
+
+  const openLobbyShop = () => {
+    const base = stateRef.current;
+    if (base.tutorialStep) {
+      const stage = tutorialLobbyStep(base)?.id;
+      if (!stage || stage === 'reward' || stage === 'finish') return;
+      if (stage === 'shop') {
+        const cost = utilityCatalog.find(item => item.id === 'lifePotion').cost;
+        const relicCost = custoDoProximoNivel('health', nivelDe(base, 'health'));
+        syncTutorialLobby(beginTutorialShop(base, { coins: cost, relics: relicCost }));
+      }
+    }
+    setShowUtilityShopModal(true);
+  };
+
+  const closeLobbyShop = () => {
+    const base = stateRef.current;
+    if (tutorialLobbyAllows(base, 'close')) {
+      syncTutorialLobby(advanceTutorialLobby(base, 'close'));
+    }
+    // Fechar antes da etapa final não perde o progresso; basta reabrir.
+    setShowUtilityShopModal(false);
+  };
+
   const rerollRewards = () => {
     const baseState = stateRef.current;
 
-    if (!baseState.inLobby || baseState.lobbyReason === 'death') return;
+    if (!baseState.inLobby || baseState.lobbyReason === 'death' || baseState.tutorialStep) return;
     if (rewardOptions.length === 0) return;
     if (baseState.coins < rewardRefreshCost) return;
 
@@ -1532,6 +1577,7 @@ export default function App() {
     const baseState = stateRef.current;
 
     if (!baseState.inLobby) return;
+    if (baseState.tutorialStep && !tutorialLobbyAllows(baseState, 'buy', utility.id)) return;
     // A capacidade vem da melhoria comprada, e não de uma constante: com 8 fixos a bolsa
     // virava armazém e a compra no lobby nunca era uma decisão.
     if (
@@ -1542,7 +1588,7 @@ export default function App() {
     }
 
     const nextState = normalizeProgressState({
-      ...baseState,
+      ...advanceTutorialLobby(baseState, 'buy', utility.id),
       coins: baseState.coins - utility.cost,
       utilities: {
         ...createUtilityInventory(),
@@ -1588,6 +1634,7 @@ export default function App() {
      */
     const buyUpgrade = (id) => {
       const baseState = stateRef.current;
+      if (baseState.tutorialStep && !tutorialLobbyAllows(baseState, 'upgrade', id)) return;
       const compra = comprarMelhoria(baseState, id);
 
       if (!compra.ok) return;
@@ -1595,7 +1642,7 @@ export default function App() {
       const comNiveis = { ...baseState, ...compra.niveis };
       const efeitos = aplicarEfeitosDasMelhorias(comNiveis);
       const nextState = normalizeProgressState({
-        ...comNiveis,
+        ...advanceTutorialLobby(comNiveis, 'upgrade', id),
         relics: compra.relics,
         maxHp: efeitos.maxHp,
         hp: efeitos.hp,
@@ -1604,7 +1651,8 @@ export default function App() {
         lastMessage: t('shop.relicBalance', { n: compra.relics })
       });
 
-      syncLocalState(nextState);
+      if (baseState.tutorialStep) syncTutorialLobby(nextState);
+      else syncLocalState(nextState);
     };
 
     const sellUtility = (utility) => {
@@ -1613,10 +1661,11 @@ export default function App() {
     const resaleValue = Math.max(1, Math.floor(utility.cost / 2));
 
     if (!baseState.inLobby) return;
+    if (baseState.tutorialStep && !tutorialLobbyAllows(baseState, 'sell', utility.id)) return;
     if (owned <= 0) return;
 
     const nextState = normalizeProgressState({
-      ...baseState,
+      ...advanceTutorialLobby(baseState, 'sell', utility.id),
       coins: baseState.coins + resaleValue,
       utilities: {
         ...createUtilityInventory(),
@@ -1626,7 +1675,8 @@ export default function App() {
       lastMessage: t('msg.utilitySold', { name: utility.name, n: resaleValue })
     });
 
-    syncLocalState(nextState);
+    if (baseState.tutorialStep) syncTutorialLobby(nextState);
+    else syncLocalState(nextState);
   };
 
   const useUtility = (utilityId) => {
@@ -2457,7 +2507,7 @@ export default function App() {
 
   const continueToNextCave = () => {
     if (stateRef.current.tutorialStep) {
-      finishTutorial();
+      if (tutorialLobbyAllows(stateRef.current, 'finish') && selectedRewardId) finishTutorial();
       return;
     }
     const baseState = stateRef.current;
@@ -2625,6 +2675,20 @@ export default function App() {
 
   const showLobby = entryPhase === ENTRY_PHASE.PLAYING && gameState.inLobby;
   const showGameHud = entryPhase === ENTRY_PHASE.PLAYING && !showLobby;
+
+  useEffect(() => {
+    if (!showLobby || lobbyGuideId !== 'reward') return;
+    const modal = lobbyModalRef.current;
+    const section = modal?.querySelector('.lobby-section-card');
+    const footer = modal?.querySelector('.lobby-bottom-actions');
+    if (!section || !footer) return;
+    // Em paisagem baixa, não deixe a escolha escondida atrás do rodapé fixo.
+    const box = modal.getBoundingClientRect();
+    const target = section.getBoundingClientRect();
+    if (target.bottom > box.bottom - footer.offsetHeight) {
+      modal.scrollTop = Math.max(0, modal.scrollTop + target.top - box.top);
+    }
+  }, [showLobby, lobbyGuideId]);
 
   /**
    * O que a lore está mostrando agora.
@@ -2888,10 +2952,10 @@ export default function App() {
 
         {showLobby && (
           <div className="lobby-overlay" data-tela="lobby">
-            <div className="lobby-modal lobby-modal-modern">
+            <div className="lobby-modal lobby-modal-modern" ref={lobbyModalRef}>
               <div className={`result-hero ${isDeathLobby ? 'death' : 'win'}`}>
                 <h1>
-                  {gameState.tutorialStep ? t('tutorial.completeTitle') : isDeathLobby
+                  {lobbyGuide ? t(lobbyGuideId === 'finish' ? 'tutorial.completeTitle' : 'tutorial.title') : isDeathLobby
                     ? t('lobby.defeatTitle')
                     : t('lobby.clearTitle', { cave: getBiomeProgress(resolvedOutcomeCave).label })}
                 </h1>
@@ -2923,27 +2987,35 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="hero-inline-item">
-                    <span>🗺️</span>
-                    <div className="hero-inline-copy">
-                      <strong>{getBiomeProgress(resolvedOutcomeCave).label}</strong>
-                      <small>{t('hud.cave')}</small>
+                  {lobbyGuide ? (
+                    <div className="hero-inline-item">
+                      <span>💎</span>
+                      <div className="hero-inline-copy">
+                        <strong>{saldoReliquias}</strong>
+                        <small>{t('hud.relics')}</small>
+                      </div>
                     </div>
-                  </div>
-
-                  <div className="hero-inline-item">
-                    <span>⬇️</span>
-                    <div className="hero-inline-copy">
-                      <strong>{isDeathLobby ? `1/${currentBiomeTotal}` : nextProgress.label}</strong>
-                      <small>{t('lobby.next')}</small>
+                  ) : <>
+                    <div className="hero-inline-item">
+                      <span>🗺️</span>
+                      <div className="hero-inline-copy">
+                        <strong>{getBiomeProgress(resolvedOutcomeCave).label}</strong>
+                        <small>{t('hud.cave')}</small>
+                      </div>
                     </div>
-                  </div>
+                    <div className="hero-inline-item">
+                      <span>⬇️</span>
+                      <div className="hero-inline-copy">
+                        <strong>{isDeathLobby ? `1/${currentBiomeTotal}` : nextProgress.label}</strong>
+                        <small>{t('lobby.next')}</small>
+                      </div>
+                    </div>
+                  </>}
                 </div>
               </div>
 
               {!isDeathLobby && (
                 <>
-                  {gameState.tutorialStep && <p className="tutorial-lobby-note">{t('tutorial.lobby')}</p>}
                   <div className="lobby-section-card">
                     <div className="section-title-wrap section-title-wrap-inline">
                       <div>
@@ -2954,7 +3026,7 @@ export default function App() {
                         className="reward-reroll-btn"
                         type="button"
                         onClick={rerollRewards}
-                        disabled={noRewardsLeft || gameState.coins < rewardRefreshCost}
+                        disabled={Boolean(lobbyGuide) || noRewardsLeft || gameState.coins < rewardRefreshCost}
                       >
                         {gameState.coins >= rewardRefreshCost
                           ? t('lobby.reroll', { n: rewardRefreshCost })
@@ -2962,10 +3034,11 @@ export default function App() {
                       </button>
                     </div>
 
+                    {lobbyGuideId === 'reward' && <TutorialPanel t={t} step={lobbyGuide} />}
                     {noRewardsLeft ? (
                       <p className="empty-text">{t('lobby.noUpgradesLeft')}</p>
                     ) : (
-                      <div className="reward-line-grid">
+                      <div className={`reward-line-grid ${lobbyGuide ? "tutorial-reward-grid" : ""}`}>
                         {rewardOptions.map((reward) => {
                           const isSelected = selectedRewardId === reward.id;
                           const visual = getRewardVisual(reward.track);
@@ -2974,8 +3047,8 @@ export default function App() {
                             <button
                               key={reward.id}
                               type="button"
-                              className={`reward-line-card ${visual.accent} ${isSelected ? 'selected' : ''}`}
-                              onClick={() => setSelectedRewardId(reward.id)}
+                              className={`reward-line-card ${visual.accent} ${isSelected ? 'selected' : ''} ${lobbyGuideId === 'reward' ? 'tutorial-card-target' : ''}`}
+                              onClick={() => selectLobbyReward(reward.id)}
                             >
                               <div className="reward-icon-badge">{visual.icon}</div>
 
@@ -2999,19 +3072,26 @@ export default function App() {
                   </div>
 
                   <div className="lobby-bottom-actions">
+                    {lobbyGuide && lobbyGuideId !== 'reward' && !showUtilityShopModal && (
+                      <div className={`tutorial-footer-guide ${lobbyGuideId === 'finish' ? 'guide-first' : 'guide-shop'}`}>
+                        <TutorialPanel t={t} step={lobbyGuide}
+                          messageKey={['buy', 'sell', 'upgrade', 'close'].includes(lobbyGuideId) ? 'shopReopen' : undefined} />
+                      </div>
+                    )}
                     <button
-                      className="primary-btn next-cave-btn"
+                      className={`primary-btn next-cave-btn ${lobbyGuideId === 'finish' ? 'tutorial-button-target' : ''}`}
                       type="button"
                       onClick={continueToNextCave}
-                      disabled={!noRewardsLeft && !selectedRewardId}
+                      disabled={lobbyGuide ? lobbyGuideId !== 'finish' || !selectedRewardId : !noRewardsLeft && !selectedRewardId}
                     >
                       {gameState.tutorialStep ? t('tutorial.finish') : t('lobby.nextCave')}
                     </button>
 
                     <button
-                      className="ghost-btn utility-lobby-btn"
+                      className={`ghost-btn utility-lobby-btn ${lobbyGuide && !['reward', 'finish'].includes(lobbyGuideId) ? 'tutorial-button-target' : ''}`}
                       type="button"
-                      onClick={() => setShowUtilityShopModal(true)}
+                      onClick={openLobbyShop}
+                      disabled={Boolean(lobbyGuide && ['reward', 'finish'].includes(lobbyGuideId))}
                     >
                       {t('lobby.utilityShop')}
                     </button>
@@ -3061,8 +3141,9 @@ export default function App() {
      mora aqui e não dentro do botão. */}
         {showLobby && showUtilityShopModal && (
           <UtilityShop t={t} gameState={gameState} utilityCatalog={utilityCatalog}
-            saldoReliquias={saldoReliquias} setShowUtilityShopModal={setShowUtilityShopModal}
-            buyUtility={buyUtility} sellUtility={sellUtility} buyUpgrade={buyUpgrade} />
+            saldoReliquias={saldoReliquias} closeShop={closeLobbyShop}
+            buyUtility={buyUtility} sellUtility={sellUtility} buyUpgrade={buyUpgrade}
+            tutorialGuide={lobbyGuide} skipTutorial={finishTutorial} />
         )}
 
         {pauseOpen && (

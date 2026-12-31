@@ -1434,6 +1434,7 @@ button {
 .shop-action-row {
   grid-template-columns: 1fr 1fr;
 }
+.shop-action-row > .shop-buy-note { grid-column: 1 / -1; }
 
 .empty-text {
   margin: 0;
@@ -3535,7 +3536,127 @@ button {
 @keyframes tutorial-point-up {
   to { transform: translate(-50%, 5px); }
 }
-.tutorial-lobby-note { margin: 0 0 10px; color: #8df0b0; line-height: 1.35; text-align: center; }
+/* Balões do lobby e loja ficam no fluxo, junto da ação que ensinam. */
+.tutorial-panel-guide {
+  width: min(100%, 440px);
+  margin: 0 auto 8px;
+  pointer-events: auto;
+}
+.tutorial-panel-guide::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: #111b19;
+  border: solid #d7b66b;
+  border-width: 0 1px 1px 0;
+  transform: translateX(-50%) rotate(45deg);
+}
+.tutorial-panel-guide.point-up::after {
+  top: -7px;
+  bottom: auto;
+  left: auto;
+  right: 28px;
+  background: #24251e;
+  border-width: 1px 0 0 1px;
+  transform: rotate(45deg);
+}
+.lobby-section-card > .tutorial-panel-guide {
+  align-self: center;
+}
+.reward-line-grid.tutorial-reward-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.tutorial-card-target {
+  position: relative;
+  border-color: #d7b66b;
+  background: #d7b66b0c;
+  box-shadow: inset 0 0 0 1px #d7b66b55;
+}
+.tutorial-card-target::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 16px;
+  height: 18px;
+  background: #ffe5a0;
+  clip-path: polygon(32% 0, 68% 0, 68% 52%, 100% 52%, 50% 100%, 0 52%, 32% 52%);
+  pointer-events: none;
+}
+.tutorial-card-target:hover, .tutorial-card-target:focus-visible {
+  border-color: #ffe5a0;
+  background: #d7b66b26;
+}
+.tutorial-footer-guide {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.tutorial-footer-guide .tutorial-guide {
+  grid-column: 1 / -1;
+  margin-bottom: 6px;
+}
+.tutorial-footer-guide.guide-first .tutorial-guide {
+  justify-self: start;
+  margin-left: 0;
+}
+.tutorial-footer-guide.guide-shop .tutorial-guide {
+  justify-self: center;
+}
+.tutorial-button-target:not(:disabled) {
+  outline: 2px solid #ffe5a0;
+  outline-offset: 2px;
+  background: #d7b66b22;
+  color: #fff4da;
+  border-color: #ffe5a0;
+  box-shadow: 0 0 12px #f5ca6e55;
+}
+.tutorial-button-target:not(:disabled)::before {
+  content: "";
+  display: inline-block;
+  flex: 0 0 15px;
+  width: 15px;
+  height: 13px;
+  background: #ffe5a0;
+  clip-path: polygon(0 32%, 48% 32%, 48% 0, 100% 50%, 48% 100%, 48% 68%, 0 68%);
+  animation: tutorial-point-right .8s ease-in-out infinite alternate;
+}
+@keyframes tutorial-point-right {
+  to { transform: translateX(3px); }
+}
+.utility-shop-pill .tutorial-panel-guide {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.utility-shop-pill .tutorial-panel-guide p {
+  flex: none;
+  color: #fff4da;
+  font-size: .9rem;
+}
+.tutorial-shop-upgrade-guide, .tutorial-shop-close-guide {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 0 10px;
+}
+.tutorial-shop-upgrade-guide .tutorial-panel-guide,
+.tutorial-shop-close-guide .tutorial-panel-guide {
+  margin: 0 0 8px;
+}
+.tutorial-shop-upgrade-guide .tutorial-panel-guide::after {
+  left: auto;
+  right: 58px;
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  .reward-line-grid.tutorial-reward-grid { grid-template-columns: 1fr; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .tutorial-panel-guide { width: min(100%, 340px); }
+  .utility-shop-pill .tutorial-panel-guide p { font-size: .78rem; }
+}
 @media (max-width: 640px) {
   .tutorial-guide-area { min-height: 0; }
   .tutorial-guide { width: min(100%, 320px); padding: 9px 12px 11px; }
@@ -3551,3 +3672,5 @@ button {
   .guide-map { padding-top: 0; padding-bottom: 8px; }
   .guide-utility { padding-top: 66px; }
 }
+
+.tutorial-panel-guide p { color: #fff4da; font-weight: 600; }

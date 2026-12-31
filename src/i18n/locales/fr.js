@@ -15,6 +15,14 @@ export default {
   "tutorial.useSelected": "Appuie maintenant sur Utiliser.",
   "tutorial.completeTitle": "Entraînement terminé",
   "tutorial.lobby": "Choisis une amélioration. Entre les grottes, la boutique vend des objets contre des pièces et des améliorations contre des reliques.",
+  "tutorial.lobbyReward": "Choisis une carte gratuite. Elle dure jusqu’à la mort ; la dernière de chaque biome est permanente.",
+  "tutorial.lobbyShop": "Changer les cartes coûte des pièces. Ouvre la boutique pour t’entraîner.",
+  "tutorial.shopBuy": "Tu as reçu des pièces et des reliques d’entraînement. Achète une potion avec des pièces.",
+  "tutorial.shopSell": "Tu peux revendre les objets pour environ la moitié de leur prix. Vends la potion.",
+  "tutorial.shopUpgrade": "Les reliques achètent des niveaux permanents. Améliore la vie pour gagner +1 PV max.",
+  "tutorial.shopClose": "Amélioration achetée ! Elle survit à la mort. Ferme la boutique.",
+  "tutorial.lobbyFinish": "La carte s’applique en avançant. Les ressources et améliorations d’entraînement ne passent pas dans la campagne.",
+  "tutorial.shopReopen": "Rouvre la boutique pour continuer l’entraînement.",
   "tutorial.finish": "Terminer le tutoriel",
 
   // --- marque et menu -----------------------------------------------------
