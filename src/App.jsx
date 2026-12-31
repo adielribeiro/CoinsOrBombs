@@ -925,21 +925,22 @@ export default function App() {
    */
   useEffect(() => {
     const node = hudRef.current;
+    if (!node) {
+      setHudHeight(0);
+      return undefined;
+    }
+    if (typeof ResizeObserver === 'undefined') return undefined;
 
-    if (!node || typeof ResizeObserver === 'undefined') return undefined;
-
-    const observer = new ResizeObserver((entries) => {
-      const entry = entries[0];
-      if (!entry) return;
-
-      const next = Math.round(entry.contentRect.height) + 20;
+    const measure = () => {
+      const next = Math.ceil(node.getBoundingClientRect().height);
       setHudHeight((current) => (Math.abs(current - next) > 1 ? next : current));
-    });
-
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
     observer.observe(node);
 
     return () => observer.disconnect();
-  }, []);
+  }, [entryPhase, gameState.inLobby]);
 
   useEffect(() => {
     const handleSync = (event) => {

@@ -3,6 +3,14 @@
 Formato basado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 Este projeto segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.4.2] — 2026-12-31
+
+### Alterado
+- Balões compactos próximos ao mapa ou aos utilitários, em vez da faixa de texto.
+- Contorno da célula e seta animada; destaque que passa do ícone ao botão Usar.
+- Mensagens curtas e adaptadas ao estado de seleção, nos dez idiomas.
+- Ajuste do espaço reservado ao HUD após montar e redimensionar, inclusive em telas pequenas.
+
 ## [0.4.1] — 2026-12-31
 
 ### Adicionado

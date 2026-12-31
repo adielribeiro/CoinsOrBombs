@@ -3,8 +3,13 @@ import { TUTORIAL_STEPS, tutorialStep } from "../game/tutorial.js";
 
 export default function GameHud({ t, hudRef, activeProgress, activeBiome, pulsingPill, gameState, saldoReliquias, utilityCatalog, selectedUtility, setSelectedUtility, useUtility, skipTutorial }) {
   const step = tutorialStep(gameState.tutorialStep);
+  const guidedUtility = step?.utility && utilityCatalog.find(utility => utility.id === step.utility);
+  const useSelected = Boolean(guidedUtility && selectedUtility === guidedUtility.id);
+  const guideText = step && (useSelected
+    ? t("tutorial.useSelected")
+    : t(`tutorial.${step.id}`));
   return (
-            <div className="hud-bar" ref={hudRef}>
+            <div className={`hud-bar ${step ? "hud-tutorial" : ""}`} ref={hudRef}>
               {/*
                 Rótulos curtos em vez de emoji: no HUD de console o número é
                 a informação e o texto curto diz o que é. Emoji brigava com
@@ -75,7 +80,7 @@ export default function GameHud({ t, hudRef, activeProgress, activeBiome, pulsin
                       style={{ '--util-accent': utility.tone }}
                     >
                       <button
-                        className="utility-icon-btn"
+                        className={`utility-icon-btn ${guided && !isSelected ? "tutorial-action" : ""}`}
                         type="button"
                         onClick={() => setSelectedUtility(isSelected ? null : utility.id)}
                         disabled={count <= 0 || Boolean(step && !guided)}
@@ -90,7 +95,7 @@ export default function GameHud({ t, hudRef, activeProgress, activeBiome, pulsin
                       </button>
 
                       {isSelected && count > 0 && (!step || guided) && (
-                        <button className="utility-use-btn" type="button" onClick={() => useUtility(utility.id)}>
+                        <button className={`utility-use-btn ${guided ? "tutorial-action" : ""}`} type="button" onClick={() => useUtility(utility.id)}>
                           {t('hud.use')}
                         </button>
                       )}
@@ -99,10 +104,14 @@ export default function GameHud({ t, hudRef, activeProgress, activeBiome, pulsin
                 })}
               </div>
               {step && (
-                <div className="tutorial-guide" role="status" aria-live="polite">
-                  <span className="tutorial-step">{t('tutorial.title')} · {TUTORIAL_STEPS.indexOf(step) + 1}/{TUTORIAL_STEPS.length}</span>
-                  <p>{t(`tutorial.${step.id}`)}</p>
-                  <button type="button" className="tutorial-skip" onClick={skipTutorial}>{t('tutorial.skip')}</button>
+                <div className={`tutorial-guide-area ${guidedUtility ? "guide-utility" : "guide-map"}`}>
+                  <div className="tutorial-guide">
+                    <div className="tutorial-guide-header">
+                      <span className="tutorial-step">{t('tutorial.title')} · {TUTORIAL_STEPS.indexOf(step) + 1}/{TUTORIAL_STEPS.length}</span>
+                      <button type="button" className="tutorial-skip" onClick={skipTutorial}>{t('tutorial.skip')}</button>
+                    </div>
+                    <p role="status" aria-live="polite" aria-atomic="true">{guideText}</p>
+                  </div>
                 </div>
               )}
             </div>

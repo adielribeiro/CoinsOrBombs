@@ -3414,28 +3414,132 @@ button {
   }
 }
 
-/* Instrução presente apenas no mapa de treinamento. A linha faz parte do HUD
-   para que o ResizeObserver reserve espaço e não cubra as rochas. */
-.tutorial-guide {
+/* O balão reserva área no HUD sem cobrir a arte ou interceptar a mineração.
+   O guia de utilitários deixa espaço para o botão Usar e sua seta. */
+.hud-tutorial {
+  background: linear-gradient(180deg, rgba(5, 7, 11, .9), rgba(5, 7, 11, .05) 65px, transparent 90px);
+  border-bottom: 0;
+}
+.tutorial-guide-area {
   grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(94px, 20vh, 170px);
+  pointer-events: none !important;
+}
+.guide-map {
+  justify-content: center;
+  padding-top: 12px;
+  padding-bottom: 14px;
+}
+.guide-utility {
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding-top: 62px;
+  padding-bottom: 8px;
+}
+.tutorial-guide {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 360px);
+  padding: 12px 16px 14px;
+  border: 1px solid #d7b66b;
+  border-radius: 10px;
+  background: linear-gradient(150deg, #24251e, #111b19);
+  color: #fff4da;
+  box-shadow: 0 7px 26px #0009, inset 0 1px 0 #f8db9840;
+  text-align: left;
+}
+.guide-map .tutorial-guide::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 14px;
+  height: 14px;
+  background: #111b19;
+  border: solid #d7b66b;
+  border-width: 0 1px 1px 0;
+  transform: translateX(-50%) rotate(45deg);
+}
+.tutorial-guide-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  padding: 7px 12px;
-  border: 1px solid rgba(141, 240, 176, .45);
-  background: rgba(8, 19, 15, .94);
-  color: #effff5;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.tutorial-step {
+  color: #eacb88;
+  font-weight: 700;
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.tutorial-guide p {
+  margin: 0;
+  line-height: 1.35;
+  font-size: clamp(.88rem, 1.6vw, 1.12rem);
+  font-weight: 600;
+}
+.tutorial-skip {
+  min-height: 28px;
+  padding: 3px 8px;
+  border: 1px solid #d7b66b55;
+  border-radius: 4px;
+  background: transparent;
+  color: #e5dac1;
+  cursor: pointer;
+  font: inherit;
+  font-size: .72rem;
   pointer-events: auto;
 }
-.tutorial-step { color: #8df0b0; font-weight: 700; font-size: .82rem; text-transform: uppercase; }
-.tutorial-guide p { flex: 1; min-width: 150px; margin: 0; line-height: 1.25; font-size: clamp(.8rem, 1.5vw, 1rem); }
-.tutorial-skip { padding: 6px 10px; border: 1px solid #849f8e; background: transparent; color: #effff5; cursor: pointer; white-space: nowrap; font: inherit; font-size: .82rem; }
-.tutorial-skip:hover, .tutorial-skip:focus-visible { border-color: #8df0b0; color: #8df0b0; }
-.utility-slot.tutorial-target .utility-icon-btn { outline: 2px solid #8df0b0; outline-offset: 2px; }
+.tutorial-skip:hover, .tutorial-skip:focus-visible {
+  border-color: #ffe4a5;
+  color: #ffe4a5;
+}
+.utility-slot .tutorial-action {
+  outline: 2px solid #ffe5a0;
+  outline-offset: 2px;
+  box-shadow: 0 0 15px #f5ca6e80;
+}
+.utility-icon-btn.tutorial-action { position: relative; }
+.utility-use-btn.tutorial-action {
+  background: #26312a;
+  min-height: 32px;
+  font-size: .78rem !important;
+  color: #fff4da;
+}
+.tutorial-action::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 7px);
+  width: 27px;
+  height: 29px;
+  background: #ffe5a0;
+  clip-path: polygon(50% 0, 100% 44%, 68% 44%, 68% 100%, 32% 100%, 32% 44%, 0 44%);
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 3px #000);
+  pointer-events: none;
+  animation: tutorial-point-up .85s ease-in-out infinite alternate;
+}
+@keyframes tutorial-point-up {
+  to { transform: translate(-50%, 5px); }
+}
 .tutorial-lobby-note { margin: 0 0 10px; color: #8df0b0; line-height: 1.35; text-align: center; }
+@media (max-width: 640px) {
+  .tutorial-guide-area { min-height: 0; }
+  .tutorial-guide { width: min(100%, 320px); padding: 9px 12px 11px; }
+  .guide-map { padding-top: 8px; }
+  .guide-utility { padding-top: 62px; }
+}
 @media (max-height: 520px) and (orientation: landscape) {
-  .tutorial-guide { padding: 4px 8px; gap: 4px 8px; }
-  .tutorial-guide p, .tutorial-step, .tutorial-skip { font-size: .75rem; }
+  .tutorial-guide-area { min-height: 0; }
+  .tutorial-guide { width: min(100%, 320px); padding: 6px 10px 8px; }
+  .tutorial-guide-header { margin-bottom: 3px; }
+  .tutorial-guide p { font-size: .82rem; line-height: 1.25; }
+  .tutorial-step, .tutorial-skip { font-size: .68rem; }
+  .guide-map { padding-top: 0; padding-bottom: 8px; }
+  .guide-utility { padding-top: 58px; }
 }

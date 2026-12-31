@@ -59,6 +59,7 @@ test('o estado do treino não sobrescreve um slot da campanha', () => {
 test('cada etapa possui tradução nos dez idiomas', () => {
   for (const locale of LOCALES) {
     const translate = createTranslator(locale.id);
+    assert.ok(!translate('tutorial.useSelected').includes('tutorial.useSelected'), locale.id);
     for (const step of tutorial.TUTORIAL_STEPS) {
       const key = 'tutorial.' + step.id;
       assert.ok(!translate(key).includes(key), locale.id + ': ' + key);
@@ -139,4 +140,42 @@ test('tutorial completo: moeda, dano, cura, revelação, rota, relíquia e saíd
   assert.equal(scene.clearedCaves.size, 0);
   assert.equal(scene.metaState.inLobby, true);
   assert.ok(events.some(e => e.type === 'cob-cave-cleared'));
+});
+
+test('seta e contorno seguem o alvo e são removidos ao passar para um utilitário', () => {
+  const scene = new CaveScene();
+  scene.metaState.tutorialStep = 'coin';
+  scene.origin = { x: 400, y: 200 };
+  scene.renderMetrics = { tileWidth: 96, tileHeight: 48 };
+  const drawn = [];
+  const killed = [];
+  scene.add = {
+    graphics() {
+      const g = {
+        strokePoints() {}, lineStyle() {}, fillStyle() {}, fillPoints() {},
+        setPosition(x, y) { this.x = x; this.y = y; },
+        destroy() { this.destroyed = true; }
+      };
+      drawn.push(g);
+      return g;
+    }
+  };
+  scene.overlayLayer = { add() {} };
+  scene.tweens = { add() {}, killTweensOf(obj) { killed.push(obj); } };
+  scene.renderTutorialTarget();
+  assert.equal(drawn.length, 2);
+  const firstArrow = scene.tutorialTargetArrow;
+  assert.equal(firstArrow.x, 400);
+  scene.metaState.tutorialStep = 'bomb';
+  scene.renderTutorialTarget();
+  assert.ok(firstArrow.destroyed);
+  assert.ok(killed.includes(firstArrow));
+  assert.equal(scene.tutorialTargetArrow.x, 448);
+  const secondArrow = scene.tutorialTargetArrow;
+  scene.metaState.tutorialStep = 'heal';
+  scene.renderTutorialTarget();
+  assert.equal(scene.tutorialTargetArrow, null);
+  assert.equal(scene.tutorialTargetMarker, null);
+  assert.ok(secondArrow.destroyed);
+  assert.equal(drawn.length, 4);
 });

@@ -726,7 +726,7 @@ export class CaveScene extends Phaser.Scene {
     const mapHeight = baseBounds.maxY - baseBounds.minY;
     const availableWidth = Math.max(260, profile.width - profile.sidePadding * 2);
     const availableHeight = Math.max(
-      220,
+      this.metaState.tutorialStep ? 80 : 220,
       profile.height - profile.hudTopOffset - profile.bottomPadding - (profile.isMobileLandscape ? 6 : 12)
     );
 
@@ -744,7 +744,7 @@ export class CaveScene extends Phaser.Scene {
     // inteira (antes sobrava padding transparente na arte), a cave ficava
     // pequena no meio da tela em vez de contínua. Teto, não mínimo, para não
     // inflar o mapa em telas grandes.
-    const renderScale = Phaser.Math.Clamp(fitScale, 0.54, 1.35);
+    const renderScale = Phaser.Math.Clamp(fitScale, this.metaState.tutorialStep ? 0.28 : 0.54, 1.35);
 
 
     this.renderMetrics = {
@@ -864,7 +864,7 @@ export class CaveScene extends Phaser.Scene {
         hudTopOffset +
         (this.scale.height - hudTopOffset - bottomPadding) / 2 -
         (bounds.minY + bounds.maxY) / 2 +
-        verticalNudge
+        (this.metaState.tutorialStep && this.scale.height - hudTopOffset < 300 ? 0 : verticalNudge)
     };
   }
 
@@ -1493,7 +1493,12 @@ export class CaveScene extends Phaser.Scene {
 
   clearTutorialTarget() {
     this.tutorialTargetMarker?.destroy();
+    if (this.tutorialTargetArrow) {
+      this.tweens.killTweensOf(this.tutorialTargetArrow);
+      this.tutorialTargetArrow.destroy();
+    }
     this.tutorialTargetMarker = null;
+    this.tutorialTargetArrow = null;
   }
 
   renderTutorialTarget() {
@@ -1503,17 +1508,42 @@ export class CaveScene extends Phaser.Scene {
     const { tileWidth, tileHeight } = this.renderMetrics;
     const point = toIso(target.col, target.row, this.origin.x, this.origin.y, tileWidth, tileHeight);
     const marker = this.add.graphics();
-    const radius = Math.max(10, tileWidth * 0.17);
-    const y = point.y - tileHeight * 1.05;
-    marker.fillStyle(0x10251c, 0.9);
-    marker.fillCircle(point.x, y, radius);
-    marker.lineStyle(2, 0x8df0b0, 1);
-    marker.strokeCircle(point.x, y, radius);
-    marker.fillStyle(0x8df0b0, 1);
-    marker.fillTriangle(point.x - radius * .5, y - radius * .2,
-      point.x + radius * .5, y - radius * .2, point.x, y + radius * .55);
+    const halfW = tileWidth * .48;
+    const halfH = tileHeight * .48;
+    // Contorno do piso indica a célula, sem pintar a arte da rocha.
+    marker.lineStyle(5, 0x171510, .95);
+    marker.strokePoints([
+      { x: point.x, y: point.y - halfH }, { x: point.x + halfW, y: point.y },
+      { x: point.x, y: point.y + halfH }, { x: point.x - halfW, y: point.y }
+    ], true);
+    marker.lineStyle(2.5, 0xffe5a0, 1);
+    marker.strokePoints([
+      { x: point.x, y: point.y - halfH }, { x: point.x + halfW, y: point.y },
+      { x: point.x, y: point.y + halfH }, { x: point.x - halfW, y: point.y }
+    ], true);
     this.overlayLayer.add(marker);
     this.tutorialTargetMarker = marker;
+
+    // Seta grande com haste, contorno escuro e movimento suave acima do alvo.
+    const arrow = this.add.graphics();
+    const w = Math.max(7, Math.min(16, tileWidth * .15));
+    const y = point.y - tileHeight * (this.metaState.tutorialStep === 'leave' ? 1.7 : 1.15);
+    const shape = [
+      { x: -w * .38, y: -w * 1.6 }, { x: w * .38, y: -w * 1.6 },
+      { x: w * .38, y: -w * .5 }, { x: w, y: -w * .5 },
+      { x: 0, y: w * .55 }, { x: -w, y: -w * .5 },
+      { x: -w * .38, y: -w * .5 }
+    ];
+    arrow.fillStyle(0xffe5a0, 1);
+    arrow.fillPoints(shape, true);
+    arrow.lineStyle(2, 0x171510, 1);
+    arrow.strokePoints(shape, true);
+    arrow.setPosition(point.x, y);
+    this.overlayLayer.add(arrow);
+    this.tutorialTargetArrow = arrow;
+    if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      this.tweens.add({ targets: arrow, y: y - 7, duration: 650, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
+    }
   }
 
   advanceTutorial(action) {
