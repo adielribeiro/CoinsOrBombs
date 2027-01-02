@@ -5,7 +5,8 @@ import {
   BOSS_ONE_PHASES, BOSS_ONE_FLIGHT_MS, BOSS_ONE_COLUMNS,
   entersBossOne, beginBossOne, completeBossOne, bossOneAllowsBiome,
   normalizeBossOneCheckpoint, createBossOneBattle, startBossOneBattle,
-  launchBossOneBomb, advanceBossOneBattle, bossOneBattleCheckpoint
+  launchBossOneBomb, advanceBossOneBattle, bossOneBattleCheckpoint,
+  canUseBossOneUtility, useBossOneUtility
 } from '../src/game/bossOne.js';
 import { estadoInicial, criarJogo, lerJogo, gravarEstadoDoJogo, hidratarEstado } from '../src/game/saves.js';
 import { getBiomeForCave, recomecoAposMorte, TOTAL_CAVES } from '../src/game/progression.js';
@@ -167,4 +168,61 @@ test('a escolha de biomas e a confirmação da última cave não revelam o chefe
     const translate=createTranslator(locale.id);
     assert.notEqual(translate('biomeSelect.unlockAt',{n:10}),'biomeSelect.unlockAt');
   }
+});
+
+test('apenas a poção de vida funciona na arena, sem reiniciar o cronômetro', () => {
+  const inventory = {lifePotion:2,revealBomb:3,safePath:4};
+  let s = start({...starting(),utilities:inventory});
+  assert.equal(useBossOneUtility(s,'lifePotion'),s,'não gasta com vida cheia');
+  s = tick(s,20000);
+  assert.equal(s.playerHp,2);
+  assert.equal(s.feedback,'timeout');
+  assert.ok(canUseBossOneUtility(s,'lifePotion'));
+  assert.equal(useBossOneUtility(s,'revealBomb'),s);
+  assert.equal(useBossOneUtility(s,'safePath'),s);
+  assert.equal(useBossOneUtility(s,'lifePotion',true),s);
+  s = useBossOneUtility(s,'lifePotion');
+  assert.equal(s.playerHp,3);
+  assert.deepEqual(s.utilities,{...inventory,lifePotion:1});
+  assert.equal(inventory.lifePotion,2,'não modifica o checkpoint por referência');
+  s = tick(s,850);
+  s = tick(s,20000);
+  s = tick(s,850);
+  s = tick(s,1400);
+  const before = s;
+  s = useBossOneUtility(s,'lifePotion');
+  assert.equal(s.playerHp,3);
+  assert.equal(s.remainingMs,before.remainingMs);
+  assert.equal(s.position,before.position);
+  assert.equal(s.bossHp,before.bossHp);
+  assert.deepEqual(s.utilities,{...inventory,lifePotion:0});
+  assert.equal(useBossOneUtility({...s,playerHp:2},'lifePotion').playerHp,2);
+});
+
+test('poção respeita a melhoria de cura, não ressuscita e é registrada no save', () => {
+  const inventory = {lifePotion:2,revealBomb:3,safePath:4};
+  let s = start({...starting(),maxHp:5,hp:1,melhoriaLifePotion:2,utilities:inventory});
+  s = useBossOneUtility(s,'lifePotion');
+  assert.equal(s.playerHp,4);
+  s = useBossOneUtility(s,'lifePotion');
+  assert.equal(s.playerHp,5);
+  assert.equal(s.utilities.lifePotion,0);
+  const wounded = start({...starting(),hp:1,utilities:inventory});
+  const lost = tick(wounded,20000);
+  assert.equal(lost.playerHp,0);
+  assert.equal(useBossOneUtility(lost,'lifePotion'),lost);
+  const won = {...wounded,status:'won',bossHp:0};
+  assert.equal(useBossOneUtility(won,'lifePotion'),won);
+  const checkpoint = {...starting(),utilities:inventory};
+  const battle = useBossOneUtility(tick(start(checkpoint),20000),'lifePotion');
+  const memory = new Map();
+  const storage = {getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};
+  const id = criarJogo(storage,'Poção na arena',{estado:checkpoint});
+  assert.ok(gravarEstadoDoJogo(storage,id,{...checkpoint,...bossOneBattleCheckpoint(battle)}));
+  const loaded = lerJogo(storage,id);
+  assert.deepEqual(loaded.utilities,{...inventory,lifePotion:1});
+  assert.equal(loaded.hp,battle.playerHp);
+  assert.deepEqual(createBossOneBattle(loaded).utilities,loaded.utilities);
+  const next = completeBossOne({...loaded,bossOneStage:'won',bossOneHealth:0});
+  assert.deepEqual(next.utilities,loaded.utilities);
 });

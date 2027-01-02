@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   BOSS_ONE_COLUMNS, advanceBossOneBattle, bossOneBattleCheckpoint,
-  bossOnePhase, createBossOneBattle, launchBossOneBomb, startBossOneBattle
+  bossOnePhase, createBossOneBattle, launchBossOneBomb, startBossOneBattle,
+  canUseBossOneUtility, useBossOneUtility
 } from '../game/bossOne.js';
 import {
   BOSS_ISO_ROWS, BOSS_ISO_ROW_COUNT, BOSS_ISO_WIDTH, BOSS_ISO_HEIGHT,
@@ -40,8 +41,38 @@ function StoneGuardian({ position, damaged, defeated }) {
   </div>;
 }
 
-export default function BossOneArena({ t, checkpoint, paused, onCheckpoint, onWin, onLose }) {
+function BossUtilityBar({ t, battle, paused, catalog, selected, onSelect, onUse }) {
+  return <div className="utility-bar boss-one-utilities" role="group" aria-label={t('hud.utilitiesAria')}>
+    {catalog.map(utility => {
+      const count = battle.utilities[utility.id] ?? 0;
+      const allowed = canUseBossOneUtility(battle, utility.id, paused);
+      const locked = utility.id !== 'lifePotion';
+      const isSelected = selected === utility.id && allowed;
+      const baseTitle = t('hud.utilityTitle', { name: utility.name, count });
+      const title = locked ? `${baseTitle} · ${t('biomeSelect.status.locked')}` :
+        count > 0 && battle.playerHp >= battle.maxHp ? `${baseTitle} · ${t('msg.lifeFull')}` : baseTitle;
+      return <div key={utility.id}
+        className={`utility-slot ${count > 0 ? 'has-item' : 'is-empty'} ${isSelected ? 'selected' : ''} ${locked ? 'boss-utility-locked' : ''}`}
+        style={{ '--util-accent': utility.tone }}>
+        <button className="utility-icon-btn" type="button" disabled={!allowed}
+          aria-pressed={isSelected}
+          aria-label={`${t('hud.utilityAria', { name: utility.name, count, description: utility.description })}${locked ? ' · ' + t('biomeSelect.status.locked') : ''}`}
+          title={title} onClick={() => onSelect(isSelected ? null : utility.id)}>
+          <span className="utility-icon" aria-hidden="true">{utility.icon}</span>
+          <span className="utility-count">x{count}</span>
+          {locked && <span className="boss-utility-lock" aria-hidden="true">🔒</span>}
+        </button>
+        {isSelected && <button className="utility-use-btn" type="button" onClick={() => onUse(utility.id)}>{t('hud.use')}</button>}
+      </div>;
+    })}
+  </div>;
+}
+
+export default function BossOneArena({ t, checkpoint, paused, utilityCatalog, onCheckpoint, onWin, onLose }) {
   const [battle, setBattle] = useState(() => createBossOneBattle(checkpoint));
+  const [selectedUtility, setSelectedUtility] = useState(null);
+  const [healNotice, setHealNotice] = useState(null);
+  const healTimer = useRef(null);
   const current = useRef(battle);
   const arenaRef = useRef(null);
   const callbacks = useRef({ onCheckpoint });
@@ -51,10 +82,23 @@ export default function BossOneArena({ t, checkpoint, paused, onCheckpoint, onWi
     if (next === before) return;
     current.current = next;
     setBattle(next);
-    if (next.playerHp !== before.playerHp || next.bossHp !== before.bossHp) {
+    if (next.playerHp !== before.playerHp || next.bossHp !== before.bossHp || next.utilities !== before.utilities) {
       callbacks.current.onCheckpoint(bossOneBattleCheckpoint(next));
     }
   };
+
+  const useUtility = (id) => {
+    const before = current.current;
+    const next = useBossOneUtility(before, id, paused);
+    if (next === before) return;
+    change(next);
+    setSelectedUtility(null);
+    setHealNotice(t('msg.lifeUsed', { hp: next.playerHp, max: next.maxHp }));
+    clearTimeout(healTimer.current);
+    healTimer.current = setTimeout(() => setHealNotice(null), 1600);
+  };
+
+  useEffect(() => () => clearTimeout(healTimer.current), []);
 
   // Cronômetro usa tempo de jogo e congela tanto na pausa quanto em outra aba.
   useEffect(() => {
@@ -116,7 +160,7 @@ export default function BossOneArena({ t, checkpoint, paused, onCheckpoint, onWi
       aria-label={t('bossOne.title')}>
       <header className="boss-one-hud">
         <div className="boss-one-title"><small>{t('biome.sunstone.name')}</small><h1>{t('bossOne.title')}</h1>
-          <strong className="boss-one-player-hp">❤️ {t('hud.hp')} <b data-boss-player-hp>{battle.playerHp}/{checkpoint.maxHp}</b></strong>
+          <strong className={`boss-one-player-hp ${healNotice ? 'boss-one-healed' : ''}`}>❤️ {t('hud.hp')} <b data-boss-player-hp>{battle.playerHp}/{battle.maxHp}</b></strong>
         </div>
         <div className="boss-one-timer" data-urgent={time <= 5 && active}>
           <small>{t('bossOne.phase', { n: phase })} · {t(phaseConfig.speedKey)}</small>
@@ -130,6 +174,9 @@ export default function BossOneArena({ t, checkpoint, paused, onCheckpoint, onWi
           </div>
           <strong className="boss-one-player-hp">{battle.bossHp}/3</strong>
         </div>
+        <BossUtilityBar t={t} battle={battle} paused={paused} catalog={utilityCatalog}
+          selected={selectedUtility} onSelect={setSelectedUtility} onUse={useUtility} />
+        <span className="boss-one-heal-notice" role="status" aria-live="polite">{healNotice}</span>
       </header>
       <div className="boss-one-content">
         <div className="boss-one-board" style={{
@@ -143,7 +190,7 @@ export default function BossOneArena({ t, checkpoint, paused, onCheckpoint, onWi
           {Object.entries({ B: BOSS_ISO_ROWS.switches, C: BOSS_ISO_ROWS.rack,
             C1: BOSS_ISO_ROWS.impacts, B1: BOSS_ISO_ROWS.enemy }).map(([label,row]) =>
               <span key={label} aria-hidden="true" className="boss-one-row-label"
-                style={bossIsoPlacement(-.9,row)}>{label}</span>)}
+                style={bossIsoPlacement(row >= BOSS_ISO_ROWS.impacts ? -1.9 : -1.1,row)}>{label}</span>)}
           {columns.map(col => <div key={col} aria-hidden="true" className="boss-one-route"
             data-active={battle.flight?.column === col || battle.impact?.column === col}
             style={bossIsoRoute(col)} />)}

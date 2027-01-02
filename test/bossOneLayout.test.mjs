@@ -10,14 +10,15 @@ import {
 test('arena B/C/C1/B1 shares the exact cave isometric axes', () => {
   const start = bossIsoPoint(0, BOSS_ISO_ROWS.switches);
   const next = bossIsoPoint(1, BOSS_ISO_ROWS.switches);
-  assert.equal(next.x - start.x, BASE_TILE_WIDTH / 2);
+  assert.equal(next.x - start.x, -BASE_TILE_WIDTH / 2);
   assert.equal(next.y - start.y, BASE_TILE_HEIGHT / 2);
   const rack = bossIsoPoint(0, BOSS_ISO_ROWS.rack);
-  assert.equal(rack.x - start.x, -BASE_TILE_WIDTH / 2);
+  assert.equal(rack.x - start.x, BASE_TILE_WIDTH / 2);
   assert.equal(rack.y - start.y, BASE_TILE_HEIGHT / 2);
   const first = bossIsoPoint(0, BOSS_ISO_ROWS.enemy);
   const last = bossIsoPoint(BOSS_ONE_COLUMNS - 1, BOSS_ISO_ROWS.enemy);
-  assert.equal(last.x - first.x, (BOSS_ONE_COLUMNS - 1) * BASE_TILE_WIDTH / 2);
+  assert.equal(last.x - first.x, -(BOSS_ONE_COLUMNS - 1) * BASE_TILE_WIDTH / 2);
+  assert.ok(first.x > rack.x && rack.x > start.x, 'bombas à esquerda e guardião à direita');
   assert.ok(Math.abs(last.y - first.y - (BOSS_ONE_COLUMNS - 1) * BASE_TILE_HEIGHT / 2) < 1e-9);
 });
 
@@ -42,6 +43,6 @@ test('each bomb travels in its own column and ends at the matching impact cell',
     assert.deepEqual(start, bossIsoPlacement(col,BOSS_ISO_ROWS.rack,BASE_TILE_HEIGHT*.38));
     assert.equal(end.left,bossIsoPlacement(col,BOSS_ISO_ROWS.impacts).left);
     assert.ok(Math.abs(parseFloat(end.top)-parseFloat(bossIsoPlacement(col,BOSS_ISO_ROWS.impacts,BASE_TILE_HEIGHT*.38).top)) < 1e-9);
-    assert.ok(parseFloat(mid.left) < parseFloat(start.left) && parseFloat(mid.left) > parseFloat(end.left));
+    assert.ok(parseFloat(mid.left) > parseFloat(start.left) && parseFloat(mid.left) < parseFloat(end.left));
   }
 });

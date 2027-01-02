@@ -1702,7 +1702,7 @@ export default function App() {
   };
 
   const useUtility = (utilityId) => {
-    if (gameState.inLobby) return;
+    if (gameState.inLobby || gameState.bossOneStage) return;
     if ((gameState.utilities?.[utilityId] ?? 0) <= 0) return;
 
     window.dispatchEvent(
@@ -2887,7 +2887,7 @@ export default function App() {
         />
 
         {showBossOne && <BossOneArena t={t} checkpoint={gameState}
-          paused={pauseOpen || showRotateLock} onCheckpoint={updateBossOne}
+          paused={pauseOpen || showRotateLock} utilityCatalog={utilityCatalog} onCheckpoint={updateBossOne}
           onWin={advanceAfterBossOne} onLose={retryRun} />}
 
         {showGameHud && <GameHud t={t} hudRef={hudRef} activeProgress={activeProgress}

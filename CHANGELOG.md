@@ -3,6 +3,12 @@
 Formato basado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 Este projeto segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.5.3] — 2027-01-02
+
+### Alterado
+- Arena espelhada na projeção isométrica: botões e bombas à esquerda, guardião à direita.
+- Poção de Vida disponível no combate quando houver item no inventário e HP faltando, mantendo a cura das melhorias e o consumo no save. Os demais utilitários permanecem bloqueados.
+
 ## [0.5.2] — 2027-01-02
 
 ### Alterado

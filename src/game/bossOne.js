@@ -1,4 +1,5 @@
-import { getBiomeForCave } from './progression.js';
+import { createUtilityInventory, getBiomeForCave } from './progression.js';
+import { nivelDe } from './melhorias.js';
 
 // O chefe da Mina Solar é uma arena adicional, não uma 61ª cave.
 export const BOSS_ONE_CAVE = 10;
@@ -80,15 +81,37 @@ function freshRound(state, status = 'running') {
 export function createBossOneBattle(checkpoint) {
   const won = checkpoint.bossOneStage === 'won';
   const lost = checkpoint.bossOneStage === 'lost';
+  const maxHp = Math.max(1, checkpoint.maxHp ?? 2);
   const battle = freshRound({
     bossHp: won ? 0 : Math.max(1, Math.min(3, checkpoint.bossOneHealth ?? 3)),
-    playerHp: Math.max(0, checkpoint.hp ?? 2)
+    playerHp: Math.min(maxHp, Math.max(0, checkpoint.hp ?? maxHp)),
+    maxHp,
+    utilities: { ...createUtilityInventory(), ...(checkpoint.utilities ?? {}) },
+    lifePotionHealing: 1 + nivelDe(checkpoint, 'lifePotion')
   }, won ? 'won' : lost ? 'lost' : 'intro');
   return { ...battle, status: won ? 'won' : lost ? 'lost' : 'intro' };
 }
 
 export function startBossOneBattle(state) {
   return state.status === 'intro' ? { ...state, status: 'running' } : state;
+}
+
+// Somente a poção de vida funciona na arena. A cura segue a mesma regra
+// da CaveScene e não modifica o cronômetro ou o movimento do guardião.
+export function canUseBossOneUtility(state, utilityId, paused = false) {
+  return !paused && utilityId === 'lifePotion' &&
+    ['intro', 'running', 'feedback'].includes(state.status) &&
+    state.bossHp > 0 && state.playerHp > 0 && state.playerHp < state.maxHp &&
+    (state.utilities?.lifePotion ?? 0) > 0;
+}
+
+export function useBossOneUtility(state, utilityId, paused = false) {
+  if (!canUseBossOneUtility(state, utilityId, paused)) return state;
+  return {
+    ...state,
+    playerHp: Math.min(state.maxHp, state.playerHp + state.lifePotionHealing),
+    utilities: { ...state.utilities, lifePotion: state.utilities.lifePotion - 1 }
+  };
 }
 
 export function launchBossOneBomb(state, column) {
@@ -156,6 +179,7 @@ export function advanceBossOneBattle(state, elapsedMs) {
 export function bossOneBattleCheckpoint(battle) {
   return {
     hp: battle.playerHp, bossOneHealth: battle.bossHp,
+    utilities: { ...battle.utilities },
     bossOneStage: battle.bossHp <= 0 ? 'won' : battle.playerHp <= 0 ? 'lost' : 'fight'
   };
 }

@@ -18,7 +18,9 @@ export const BOSS_ISO_TILE_WIDTH = tw / BOSS_ISO_WIDTH * 100;
 export const BOSS_ISO_TILE_HEIGHT = th / BOSS_ISO_HEIGHT * 100;
 
 export function bossIsoPoint(col, row) {
-  return toIso(col, row, side + BOSS_ISO_ROW_COUNT * tw / 2, top + th / 2, tw, th);
+  // Troca os eixos físicos do mapa: lançadores à esquerda, guardião à direita.
+  // A coluna lógica continua a mesma para lançamento, impacto e colisão.
+  return toIso(row, col, side + BOSS_ONE_COLUMNS * tw / 2, top + th / 2, tw, th);
 }
 
 export function bossIsoPlacement(col, row, lift = 0) {
@@ -30,7 +32,7 @@ export function bossIsoPlacement(col, row, lift = 0) {
 }
 
 export function bossIsoGroundFrame(col, row) {
-  const frame = groundFrameIndex(col, row);
+  const frame = groundFrameIndex(row, col);
   return `${frame % GROUND_COLUMNS / (GROUND_COLUMNS - 1) * 100}% ${Math.floor(frame / GROUND_COLUMNS) / (GROUND_ROWS - 1) * 100}%`;
 }
 
