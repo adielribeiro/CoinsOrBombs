@@ -1,8 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  BOSS_ONE_COLUMNS, BOSS_ONE_FLIGHT_MS, advanceBossOneBattle, bossOneBattleCheckpoint,
+  BOSS_ONE_COLUMNS, advanceBossOneBattle, bossOneBattleCheckpoint,
   bossOnePhase, createBossOneBattle, launchBossOneBomb, startBossOneBattle
 } from '../game/bossOne.js';
+import {
+  BOSS_ISO_ROWS, BOSS_ISO_ROW_COUNT, BOSS_ISO_WIDTH, BOSS_ISO_HEIGHT,
+  BOSS_ISO_TILE_WIDTH, BOSS_ISO_TILE_HEIGHT, bossIsoPlacement,
+  bossIsoGroundFrame, bossIsoFlightPoint, bossIsoRoute
+} from '../game/bossOneLayout.js';
+import { GROUND_COLUMNS, GROUND_ROWS } from '../game/ground.js';
 import './BossOneArena.css';
 
 const columns = Array.from({ length: BOSS_ONE_COLUMNS }, (_, index) => index);
@@ -10,9 +16,21 @@ const columns = Array.from({ length: BOSS_ONE_COLUMNS }, (_, index) => index);
 // compiled stylesheet (which already lives under assets/ on GitHub Pages).
 const asset = name => new URL('assets/' + name, document.baseURI).href;
 
+// Only the effects and enemy move. The textured floor does not rerender on each frame.
+const ArenaGround = React.memo(function ArenaGround() {
+  const cells = Array.from({ length: BOSS_ISO_ROW_COUNT }, (_, row) =>
+    columns.map(col => ({ col, row }))).flat().sort((a,b) => a.col + a.row - b.col - b.row);
+  return <div className="boss-one-ground" aria-hidden="true">
+    {cells.map(({col,row}) => <div key={`${col}:${row}`} className="boss-one-floor-tile"
+      data-row={row} style={{
+        ...bossIsoPlacement(col,row), backgroundPosition: bossIsoGroundFrame(col,row)
+      }} />)}
+  </div>;
+});
+
 function StoneGuardian({ position, damaged, defeated }) {
   return <div className={`boss-one-guardian ${damaged ? 'is-hit' : ''} ${defeated ? 'is-defeated' : ''}`}
-    style={{ left: `${(position + .5) / BOSS_ONE_COLUMNS * 100}%` }} aria-hidden="true">
+    style={bossIsoPlacement(position, BOSS_ISO_ROWS.enemy)} aria-hidden="true">
     <div className="boss-one-shadow" />
     <div className="boss-one-rock leg leg-l" /><div className="boss-one-rock leg leg-r" />
     <div className="boss-one-rock arm arm-l" /><div className="boss-one-rock arm arm-r" />
@@ -93,7 +111,8 @@ export default function BossOneArena({ t, checkpoint, paused, onCheckpoint, onWi
 
   return (
     <section ref={arenaRef} className={`boss-one-arena ${timeout ? 'is-timeout' : ''}`} data-tela="boss-one"
-      style={{ '--boss-backdrop': `url("${asset('cave_bg_sunstone.png')}")`, '--boss-rocks': `url("${asset('rocks_sunstone.png')}")` }}
+      style={{ '--boss-backdrop': `url("${asset('cave_bg_sunstone.png')}")`, '--boss-rocks': `url("${asset('rocks_sunstone.png')}")`,
+        '--boss-ground': `url("${asset('ground_sunstone.png')}")` }}
       aria-label={t('bossOne.title')}>
       <header className="boss-one-hud">
         <div className="boss-one-title"><small>{t('biome.sunstone.name')}</small><h1>{t('bossOne.title')}</h1>
@@ -113,43 +132,47 @@ export default function BossOneArena({ t, checkpoint, paused, onCheckpoint, onWi
         </div>
       </header>
       <div className="boss-one-content">
-        <div className="boss-one-board">
-          <div className="boss-one-row boss-one-switches">
-            <span className="boss-one-row-label">B</span>
-            {columns.map(col => <button key={col} type="button"
-              className={`boss-one-switch ${battle.flight?.column === col ? 'struck' : ''}`}
-              data-column={col + 1} disabled={battle.status === 'intro' || final} aria-label={t('bossOne.launch', { n: col + 1 })}
-              aria-disabled={!active || battle.used[col] || Boolean(battle.flight)}
-              onClick={() => active && change(launchBossOneBomb(current.current, col))}>
-              <span className="boss-one-switch-cap"><img src={asset('pickaxe_lvl1.png')} alt="" /></span>
-              <span>{col + 1}</span>
-            </button>)}
-          </div>
-          <div className="boss-one-row boss-one-rack">
-            <span className="boss-one-row-label">C</span>
-            {columns.map(col => <div className="boss-one-cell" key={col}>
-              {!battle.used[col] && <img className="boss-one-ammo" src={asset('bomb.png')} alt="" />}
-              {timeout && <span className="boss-one-blast" />}
-            </div>)}
-          </div>
-          <div className="boss-one-flight-area">
-            {columns.map(col => <div className="boss-one-lane" key={col} />)}
-            {battle.flight && <img className="boss-one-flying-bomb" src={asset('bomb.png')} alt=""
-              style={{ left: `${(battle.flight.column + .5) / BOSS_ONE_COLUMNS * 100}%`,
-                top: `${Math.min(100, battle.flight.elapsed / BOSS_ONE_FLIGHT_MS * 100)}%` }} />}
-          </div>
-          <div className="boss-one-row boss-one-impacts">
-            <span className="boss-one-row-label">C1</span>
-            {columns.map(col => <div key={col} className={`boss-one-cell boss-one-impact-cell ${battle.impact?.column === col ? 'impact-active' : ''}`}>
-              <span className="boss-one-impact-mark" />
-              {(timeout || battle.impact?.column === col) && <span className="boss-one-blast" />}
-            </div>)}
-          </div>
-          <div className="boss-one-enemy-track">
-            <span className="boss-one-row-label">B1</span>
-            {columns.map(col => <div key={col} className="boss-one-lane" />)}
-            <StoneGuardian position={battle.position} damaged={hit} defeated={battle.bossHp === 0} />
-          </div>
+        <div className="boss-one-board" style={{
+          aspectRatio: `${BOSS_ISO_WIDTH} / ${BOSS_ISO_HEIGHT}`,
+          '--boss-tile-width': `${BOSS_ISO_TILE_WIDTH}%`,
+          '--boss-tile-height': `${BOSS_ISO_TILE_HEIGHT}%`,
+          '--boss-tile-unit': `${BOSS_ISO_TILE_WIDTH}cqw`,
+          '--boss-atlas-size': `${GROUND_COLUMNS * 100}% ${GROUND_ROWS * 100}%`
+        }}>
+          <ArenaGround />
+          {Object.entries({ B: BOSS_ISO_ROWS.switches, C: BOSS_ISO_ROWS.rack,
+            C1: BOSS_ISO_ROWS.impacts, B1: BOSS_ISO_ROWS.enemy }).map(([label,row]) =>
+              <span key={label} aria-hidden="true" className="boss-one-row-label"
+                style={bossIsoPlacement(-.9,row)}>{label}</span>)}
+          {columns.map(col => <div key={col} aria-hidden="true" className="boss-one-route"
+            data-active={battle.flight?.column === col || battle.impact?.column === col}
+            style={bossIsoRoute(col)} />)}
+          {columns.map(col => <div key={col} className="boss-one-impact-cell" aria-hidden="true"
+            style={bossIsoPlacement(col, BOSS_ISO_ROWS.impacts)}>
+            <span className="boss-one-impact-mark" />
+          </div>)}
+          {columns.map(col => <div key={col} className="boss-one-rack-cell" aria-hidden="true"
+            style={bossIsoPlacement(col, BOSS_ISO_ROWS.rack)}>
+            <span className="boss-one-bomb-base" />
+            {!battle.used[col] && <img className="boss-one-ammo" src={asset('bomb.png')} alt="" />}
+          </div>)}
+          {columns.map(col => <button key={col} type="button"
+            className={`boss-one-switch ${battle.flight?.column === col ? 'struck' : ''}`}
+            style={bossIsoPlacement(col, BOSS_ISO_ROWS.switches)}
+            data-column={col + 1} disabled={battle.status === 'intro' || final} aria-label={t('bossOne.launch', { n: col + 1 })}
+            aria-disabled={!active || battle.used[col] || Boolean(battle.flight)}
+            onClick={() => active && change(launchBossOneBomb(current.current, col))}>
+            <span className="boss-one-switch-cap"><img src={asset('pickaxe_lvl1.png')} alt="" /></span>
+            <span className="boss-one-switch-number">{col + 1}</span>
+          </button>)}
+          <StoneGuardian position={battle.position} damaged={hit} defeated={battle.bossHp === 0} />
+          {battle.flight && <img className="boss-one-flying-bomb" src={asset('bomb.png')} alt=""
+            style={bossIsoFlightPoint(battle.flight.column, battle.flight.elapsed)} />}
+          {columns.map(col => <React.Fragment key={col}>
+            {timeout && <span className="boss-one-blast" style={bossIsoPlacement(col, BOSS_ISO_ROWS.rack)} />}
+            {(timeout || battle.impact?.column === col) && <span className="boss-one-blast"
+              style={bossIsoPlacement(col, BOSS_ISO_ROWS.impacts)} />}
+          </React.Fragment>)}
         </div>
         <div className="boss-one-feedback" aria-live="polite">
           {instruction && <span>{t(instruction)}</span>}

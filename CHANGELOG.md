@@ -3,6 +3,13 @@
 Formato basado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 Este projeto segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.5.1] — 2027-01-02
+
+### Alterado
+- Arena do Guardião Solar projetada na mesma isometria e com o mesmo atlas de chão da Mina Solar.
+- Nove lançadores e bombas alinhados em diagonais, com trajetória até C1 e movimentação do chefe em B1, sem modificar o combate.
+- Ajuste do mapa ao tamanho da tela, mantendo as proporções dos sprites e das células.
+
 ## [0.5.0] — 2027-01-02
 
 ### Adicionado

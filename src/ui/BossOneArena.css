@@ -1,9 +1,9 @@
-/* As nove colunas do esboço têm a mesma largura em todas as linhas. */
+/* Piso e objetos projetados na mesma isometria das cavernas. */
 .boss-one-arena {
   position: absolute; inset: 0; z-index: 24;
   display: flex; flex-direction: column; align-items: center;
   padding: max(12px, env(safe-area-inset-top)) clamp(14px, 3vw, 46px) max(12px, env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, #07090bd9, #140e0c66 42%, #080706c7), var(--boss-backdrop) center / cover;
+  background: linear-gradient(180deg, #07090bc9, #140e0c15 42%, #08070691), var(--boss-backdrop) center / cover;
   color: #f9ead1; overflow: auto; touch-action: manipulation;
   container-type: size;
 }
@@ -27,30 +27,91 @@
 .boss-one-hearts .filled { color: #ff7763; text-shadow: 0 0 9px #ed6c3e88; }
 .boss-one-player-hp { display: block; color: #d6c4b0; font-size: .9rem; }
 .boss-one-player-hp b { color: #ffb6a9; font: 700 1.1em var(--font-mono, monospace); }
-.boss-one-content { flex: 1; min-height: 0; width: min(940px, calc(100% - 26px)); display: flex; flex-direction: column; justify-content: center; gap: 12px; }
-.boss-one-board {
-  position: relative; padding: 10px 10px 6px; border: 2px solid #a9743c; border-radius: 9px;
-  background: linear-gradient(160deg, #674222e8, #34271df5 36%, #2e2119ed 72%, #76502ce0);
-  box-shadow: 0 22px 50px #000b, inset 0 0 35px #170c07bd; 
+.boss-one-content {
+  flex: 1; min-height: 0; width: min(1200px, 100%); display: flex;
+  flex-direction: column; align-items: center; justify-content: center; gap: 8px;
 }
-.boss-one-row, .boss-one-flight-area, .boss-one-enemy-track { position: relative; display: grid; grid-template-columns: repeat(9,minmax(0,1fr)); }
-.boss-one-row-label { position: absolute; z-index: 2; left: -35px; top: 50%; transform: translateY(-50%); font: 700 .7rem var(--font-mono, monospace); color: #ffe2a7; background: #211710e8; padding: 4px; border: 1px solid #87633d; border-radius: 3px; min-width: 23px; text-align: center; }
-.boss-one-switch { display: flex; flex-direction: column; min-width: 0; align-items: center; justify-content: center; gap: 3px; padding: 4px 0; color: #f6dbaa; background: transparent; border: 0; cursor: pointer; font: 600 .75rem var(--font-mono, monospace); }
-.boss-one-switch-cap { display: grid; place-items: center; width: clamp(28px, 5.5vw, 62px); aspect-ratio: 1.25; background: radial-gradient(ellipse at 45% 27%, #ffbf5d 0, #94551e 48%, #49270f 65%, #1d1209 69%); border: 2px solid #dba652; border-radius: 50%; box-shadow: 0 4px 0 #1c1007, 0 0 10px #f5914340; }
-.boss-one-switch-cap img { width: 64%; height: 64%; object-fit: contain; filter: drop-shadow(0 2px 2px #000); }
-.boss-one-switch:not([aria-disabled=true]):hover .boss-one-switch-cap, .boss-one-switch:focus-visible .boss-one-switch-cap { border-color: #fff2b6; background-color: #f5c16a; box-shadow: 0 0 12px #ffcb5c; }
-.boss-one-switch[aria-disabled=true] .boss-one-switch-cap { opacity: .5; }
+.boss-one-board {
+  /* Height-limited fit in landscape; children keep the same map projection. */
+  position: relative; flex: none; width: min(1120px, 100%, calc((100cqh - 210px) * 1.8));
+  container-type: inline-size; isolation: isolate;
+}
+.boss-one-ground { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(0 14px 10px #0a0604ba); }
+.boss-one-floor-tile {
+  position: absolute; width: calc(var(--boss-tile-width) + 1px); height: calc(var(--boss-tile-height) + 1px);
+  transform: translate(-50%, -50%); background-image: var(--boss-ground);
+  background-repeat: no-repeat; background-size: var(--boss-atlas-size);
+}
+.boss-one-floor-tile[data-row="0"]::after, .boss-one-floor-tile[data-row="5"]::after {
+  content: ""; position: absolute; inset: 1px; opacity: .65;
+  background: #f6c17f90;
+  clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%,50% 0,50% 4%,4% 50%,50% 96%,96% 50%,50% 4%);
+}
+.boss-one-route {
+  position: absolute; transform-origin: left center; border-top: 1px dashed #ffe1a174;
+  z-index: 1; pointer-events: none;
+}
+.boss-one-route[data-active=true] { border-color: #ffe68c; filter: drop-shadow(0 0 3px #ffbe5e); border-width: 2px; }
+.boss-one-row-label {
+  position: absolute; z-index: 2; transform: translate(-50%, -50%);
+  font: 700 clamp(.6rem, 1.5cqw, .8rem) var(--font-mono, monospace);
+  color: #ffe2a7; background: #211710e8; padding: 3px 5px;
+  border: 1px solid #87633d; border-radius: 3px; text-align: center; pointer-events: none;
+}
+.boss-one-switch {
+  position: absolute; z-index: 4; transform: translate(-50%,-62%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: calc(var(--boss-tile-unit) * .77); height: calc(var(--boss-tile-unit) * .56);
+  min-width: 0; gap: 0; padding: 0; color: #fff0c8; background: transparent;
+  border: 0; cursor: pointer; font: 700 clamp(.6rem, 1.5cqw, .85rem) var(--font-mono, monospace);
+}
+.boss-one-switch-cap {
+  display: grid; place-items: center; width: 84%; height: 74%;
+  background: radial-gradient(ellipse at 45% 27%, #ffbf5d 0, #94551e 48%, #49270f 65%, #1d1209 69%);
+  border: 2px solid #dba652; border-radius: 50%;
+  box-shadow: 0 4px 0 #342013, 0 6px 5px #1c100799;
+}
+.boss-one-switch-cap img {
+  width: 68%; height: 91%; object-fit: contain; filter: drop-shadow(0 2px 2px #000);
+}
+.boss-one-switch-number { position: absolute; top: 89%; line-height: 1; text-shadow: 0 1px 3px #000, 0 0 3px #000; }
+.boss-one-switch:not([aria-disabled=true]):hover .boss-one-switch-cap,
+.boss-one-switch:focus-visible .boss-one-switch-cap {
+  border-color: #fff2b6; background-color: #f5c16a; box-shadow: 0 0 12px #ffcb5c, 0 3px 0 #342013;
+}
+.boss-one-switch:focus-visible { outline: none; }
+.boss-one-switch[aria-disabled=true] .boss-one-switch-cap { opacity: .72; }
 .boss-one-switch.struck .boss-one-switch-cap { transform: translateY(3px); opacity: 1; filter: brightness(1.65); }
-.boss-one-rack, .boss-one-impacts { border-top: 1px solid #a9783c88; border-bottom: 1px solid #1c130ac9; }
-.boss-one-cell { position: relative; display: grid; place-items: center; height: clamp(29px, 8.4cqh, 72px); border-right: 1px solid #b68b4a28; background: #21160960; }
-.boss-one-ammo { max-width: 62%; height: 80%; object-fit: contain; filter: drop-shadow(0 5px 3px #0008); }
-.boss-one-flight-area { height: clamp(34px, 13cqh, 138px); background: linear-gradient(180deg, #130e0688, #82532340); overflow: visible; }
-.boss-one-lane { border-right: 1px dashed #d9a35639; }
-.boss-one-flying-bomb { position: absolute; z-index: 5; transform: translate(-50%,-50%); width: min(8%, 47px); filter: drop-shadow(0 0 9px #ffb957); pointer-events: none; }
-.boss-one-impact-mark { width: 57%; height: 60%; border: 1px dashed #f8b75eaa; border-radius: 50%; box-shadow: inset 0 0 12px #f7ae4425; background: radial-gradient(ellipse,#ffb54e55,transparent 65%); }
-.boss-one-impact-cell { height: clamp(24px, 5.6cqh, 48px); }
-.boss-one-enemy-track { height: clamp(54px, 14cqh, 124px); border-top: 2px solid #c28c49; border-bottom: 3px solid #26190e; background: repeating-linear-gradient(0deg,#261b14 0,#261b14 2px,#4b3320 2px,#4b3320 4px); overflow: visible; }
-.boss-one-guardian { position: absolute; z-index: 3; bottom: 7%; width: min(12%, 91px); height: 135%; transform: translateX(-50%); filter: drop-shadow(0 6px 5px #000a); pointer-events: none; }
+.boss-one-rack-cell, .boss-one-impact-cell {
+  position: absolute; transform: translate(-50%,-50%); pointer-events: none;
+  width: var(--boss-tile-width); height: var(--boss-tile-height);
+}
+.boss-one-rack-cell { z-index: 3; }
+.boss-one-bomb-base {
+  position: absolute; left: 29%; right: 29%; top: 35%; height: 34%;
+  border: 1px solid #e9af5855; border-radius: 50%; background: #25180e9c;
+  box-shadow: inset 0 2px 4px #1b0d09a0;
+}
+.boss-one-ammo {
+  position: absolute; width: calc(var(--boss-tile-unit) * .40); height: auto;
+  bottom: 40%; left: 50%; transform: translateX(-50%);
+  filter: drop-shadow(0 4px 3px #0009);
+}
+.boss-one-impact-cell { z-index: 2; display: grid; place-items: center; }
+.boss-one-impact-mark {
+  width: 49%; height: 55%; border: 1px dashed #ffdf9acc; border-radius: 50%;
+  box-shadow: inset 0 0 10px #f7ae4433, 0 0 6px #7a3c2255;
+  background: radial-gradient(ellipse,#e4a44b55, #1b100b44 70%);
+}
+.boss-one-flying-bomb {
+  position: absolute; z-index: 7; transform: translate(-50%,-50%);
+  width: calc(var(--boss-tile-unit) * .42); filter: drop-shadow(0 0 9px #ffb957); pointer-events: none;
+}
+.boss-one-guardian {
+  position: absolute; z-index: 5; width: calc(var(--boss-tile-unit) * .94);
+  height: calc(var(--boss-tile-unit) * 1.30); transform: translate(-50%, -94%);
+  filter: drop-shadow(0 6px 5px #000a); pointer-events: none;
+}
 .boss-one-shadow { position: absolute; left: 10%; right: 10%; height: 15%; bottom: 0; border-radius: 50%; background: #090503b8; }
 .boss-one-rock { position: absolute; background: var(--boss-rocks) no-repeat; background-size: 400% 400%; }
 .boss-one-rock.leg { width: 42%; height: 48%; bottom: 4%; background-position: 33.333% 0; }
@@ -63,10 +124,15 @@
 .boss-one-target { position: absolute; bottom: 0; left: 20%; width: 60%; height: 12%; border: 2px solid #f98852; border-radius: 50%; }
 .boss-one-guardian.is-hit { filter: brightness(2) drop-shadow(0 0 12px #ff6d2e); }
 .boss-one-guardian.is-defeated { opacity: .16; }
-.boss-one-blast { pointer-events: none; position: absolute; z-index: 6; inset: -20%; border-radius: 50%; background: radial-gradient(ellipse, #fffdd6 3%, #ffd450 20%, #ed6628 43%, #8d240c88 57%, transparent 73%); animation: boss-one-blast .5s ease-out both; }
-@keyframes boss-one-blast { from { transform: scale(.4); opacity: 1; } 60% { opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
+.boss-one-blast {
+  pointer-events: none; position: absolute; z-index: 8;
+  width: calc(var(--boss-tile-unit) * 1.2); aspect-ratio: 1;
+  border-radius: 50%; background: radial-gradient(ellipse, #fffdd6 3%, #ffd450 20%, #ed6628 43%, #8d240c88 57%, transparent 73%);
+  animation: boss-one-blast .5s ease-out both;
+}
+@keyframes boss-one-blast { from { transform: translate(-50%,-70%) scale(.4); opacity: 1; } 60% { opacity: .9; } to { transform: translate(-50%,-70%) scale(1.35); opacity: 0; } }
 .boss-one-arena.is-timeout { box-shadow: inset 0 0 90px #ce3d25; }
-.boss-one-feedback { min-height: clamp(56px, 9.5cqh, 96px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; text-align: center; font-size: clamp(.72rem, 1.4vw, .99rem); line-height: 1.35; }
+.boss-one-feedback { min-height: clamp(56px, 9.5cqh, 96px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; text-align: center; font-size: clamp(.72rem, 1.4vw, .99rem); line-height: 1.35; width: 100%; }
 .boss-one-feedback > span { max-width: 660px; padding: 8px 15px; background: #15100ce8; border: 1px solid #a97a45; border-radius: 5px; }
 .boss-one-primary { padding: 9px 20px; background: #e4b76d; border: 1px solid #ffe0a1; border-radius: 4px; color: #23160b; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
 .boss-one-primary:hover, .boss-one-primary:focus-visible { background: #ffe0a1; outline: 2px solid #fce3b0; outline-offset: 2px; }
@@ -75,14 +141,13 @@
   .boss-one-hud { padding: 0 0 7px; }
   .boss-one-timer strong { font-size: 1.7rem; }
   .boss-one-title h1 { font-size: 1.2rem; }
-  .boss-one-content { width: min(710px, calc(100% - 36px)); gap: 5px; justify-content: flex-start; }
-  .boss-one-board { padding: 4px 7px; }
-  .boss-one-switch { padding: 1px 0 3px; gap: 1px; font-size: .65rem; }
-  .boss-one-switch-cap { width: clamp(27px, 4.9vw, 42px); }
+  .boss-one-content { gap: 3px; justify-content: center; }
+  .boss-one-board { width: min(100%, calc((100cqh - 122px) * 1.8)); }
+  .boss-one-switch-cap { border-width: 1px; }
   .boss-one-feedback { min-height: 42px; gap: 4px; font-size: .72rem; }
   .boss-one-feedback > span { padding: 4px 9px; }
   .boss-one-primary { padding: 5px 15px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .boss-one-blast { animation: none; opacity: .65; }
+  .boss-one-blast { animation: none; opacity: .65; transform: translate(-50%,-70%); }
 }
