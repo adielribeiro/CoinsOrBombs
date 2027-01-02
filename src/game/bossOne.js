@@ -16,6 +16,9 @@ export const bossOneDefaults = () => ({
 
 export function entersBossOne(state, targetCave) {
   return !state?.tutorialStep && state?.cave === BOSS_ONE_CAVE &&
+    state.inLobby === true && state.lobbyReason === 'exit' &&
+    state.outcomeCave === BOSS_ONE_CAVE &&
+    state.nextCaveAvailable === BOSS_ONE_CAVE + 1 &&
     targetCave === BOSS_ONE_CAVE + 1 && !state.bossOneStage;
 }
 
@@ -40,6 +43,7 @@ export function bossOneAllowsBiome(state, biome, developerMode = false) {
 }
 
 export function beginBossOne(state) {
+  if (!entersBossOne(state, state?.nextCaveAvailable)) return state;
   return {
     ...state,
     cave: BOSS_ONE_CAVE, screen: 'boss', inLobby: false,

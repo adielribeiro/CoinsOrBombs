@@ -12,7 +12,6 @@ export default {
   // Tutorial
   // Boss · Mina Solar
   "bossOne.title": "太阳守卫",
-  "bossOne.short": "首领1",
   "bossOne.phase": "阶段 {n}/3",
   "bossOne.slow": "慢速",
   "bossOne.medium": "中速",
@@ -26,8 +25,6 @@ export default {
   "bossOne.victory": "守卫已击败！下一个生物群系已解锁。",
   "bossOne.defeat": "生命耗尽。返回太阳矿井的第一个洞穴。",
   "bossOne.advance": "前往冰洞",
-  "bossOne.enter": "挑战首领",
-  "bossOne.unlock": "击败太阳守卫",
   "tutorial.title": "教程",
   "tutorial.training": "训练",
   "tutorial.skip": "跳过教程",

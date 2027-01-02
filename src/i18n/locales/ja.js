@@ -12,7 +12,6 @@ export default {
   // Tutorial
   // Boss · Mina Solar
   "bossOne.title": "太陽の守護者",
-  "bossOne.short": "ボス1",
   "bossOne.phase": "フェーズ {n}/3",
   "bossOne.slow": "低速",
   "bossOne.medium": "中速",
@@ -26,8 +25,6 @@ export default {
   "bossOne.victory": "守護者を倒した！ 次のバイオームが解放された。",
   "bossOne.defeat": "体力がなくなった。太陽鉱山の最初の洞窟に戻ろう。",
   "bossOne.advance": "氷の洞窟へ進む",
-  "bossOne.enter": "ボスと戦う",
-  "bossOne.unlock": "太陽の守護者を倒す",
   "tutorial.title": "チュートリアル",
   "tutorial.training": "練習",
   "tutorial.skip": "チュートリアルをスキップ",

@@ -13,7 +13,6 @@ export default {
   // Tutorial
   // Boss · Mina Solar
   "bossOne.title": "सौर रक्षक",
-  "bossOne.short": "बॉस 1",
   "bossOne.phase": "चरण {n}/3",
   "bossOne.slow": "धीमा",
   "bossOne.medium": "मध्यम",
@@ -27,8 +26,6 @@ export default {
   "bossOne.victory": "रक्षक हार गया! अगला बायोम खुल गया।",
   "bossOne.defeat": "आपका जीवन समाप्त हो गया। सौर खदान की पहली गुफा में लौटें।",
   "bossOne.advance": "बर्फ़ की गुफा में आगे बढ़ें",
-  "bossOne.enter": "बॉस से लड़ें",
-  "bossOne.unlock": "सौर रक्षक को हराएँ",
   "tutorial.title": "ट्यूटोरियल",
   "tutorial.training": "प्रशिक्षण",
   "tutorial.skip": "ट्यूटोरियल छोड़ें",

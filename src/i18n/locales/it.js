@@ -3,7 +3,6 @@ export default {
   // Tutorial
   // Boss · Mina Solar
   "bossOne.title": "Guardiano solare",
-  "bossOne.short": "Boss 1",
   "bossOne.phase": "Fase {n}/3",
   "bossOne.slow": "Lento",
   "bossOne.medium": "Medio",
@@ -17,8 +16,6 @@ export default {
   "bossOne.victory": "Guardiano sconfitto! Il prossimo bioma è sbloccato.",
   "bossOne.defeat": "Hai esaurito la vita. Torna alla prima grotta della Miniera solare.",
   "bossOne.advance": "Avanza alla Grotta di ghiaccio",
-  "bossOne.enter": "Affronta il boss",
-  "bossOne.unlock": "Sconfiggi il Guardiano solare",
   "tutorial.title": "Tutorial",
   "tutorial.training": "Addestramento",
   "tutorial.skip": "Salta tutorial",

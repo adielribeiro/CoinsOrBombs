@@ -3,6 +3,13 @@
 Formato basado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 Este projeto segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.5.2] — 2027-01-02
+
+### Alterado
+- Seleção de biomas volta a mostrar apenas os requisitos genéricos de progressão, sem antecipar o encontro final.
+- Após a cave 10, o jogador confirma a melhoria e continua diretamente para a fase especial, sem revelar o encontro no lobby.
+- A entrada na arena exige a conclusão confirmada da última cave da Mina Solar; a trava do segundo bioma permanece.
+
 ## [0.5.1] — 2027-01-02
 
 ### Alterado

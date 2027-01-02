@@ -3,7 +3,6 @@ export default {
   // Tutorial
   // Boss · Mina Solar
   "bossOne.title": "Sonnenwächter",
-  "bossOne.short": "Boss 1",
   "bossOne.phase": "Phase {n}/3",
   "bossOne.slow": "Langsam",
   "bossOne.medium": "Mittel",
@@ -17,8 +16,6 @@ export default {
   "bossOne.victory": "Wächter besiegt! Das nächste Biom ist freigeschaltet.",
   "bossOne.defeat": "Du hast kein Leben mehr. Kehre zur ersten Höhle der Sonnenmine zurück.",
   "bossOne.advance": "Weiter zur Eisgrotte",
-  "bossOne.enter": "Boss bekämpfen",
-  "bossOne.unlock": "Besiege den Sonnenwächter",
   "tutorial.title": "Tutorial",
   "tutorial.training": "Training",
   "tutorial.skip": "Tutorial überspringen",

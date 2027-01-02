@@ -14,7 +14,6 @@ export default {
   // Tutorial
   // Boss · Mina Solar
   "bossOne.title": "Słoneczny Strażnik",
-  "bossOne.short": "Boss 1",
   "bossOne.phase": "Faza {n}/3",
   "bossOne.slow": "Wolno",
   "bossOne.medium": "Średnio",
@@ -28,8 +27,6 @@ export default {
   "bossOne.victory": "Strażnik pokonany! Następny biom odblokowany.",
   "bossOne.defeat": "Straciłeś całe życie. Wróć do pierwszej jaskini Słonecznej Kopalni.",
   "bossOne.advance": "Przejdź do Lodowej Groty",
-  "bossOne.enter": "Walcz z bossem",
-  "bossOne.unlock": "Pokonaj Słonecznego Strażnika",
   "tutorial.title": "Samouczek",
   "tutorial.training": "Trening",
   "tutorial.skip": "Pomiń samouczek",

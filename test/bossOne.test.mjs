@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import {
   BOSS_ONE_PHASES, BOSS_ONE_FLIGHT_MS, BOSS_ONE_COLUMNS,
   entersBossOne, beginBossOne, completeBossOne, bossOneAllowsBiome,
@@ -10,17 +11,26 @@ import { estadoInicial, criarJogo, lerJogo, gravarEstadoDoJogo, hidratarEstado }
 import { getBiomeForCave, recomecoAposMorte, TOTAL_CAVES } from '../src/game/progression.js';
 import { LOCALES, createTranslator } from '../src/i18n/index.js';
 
-const starting = () => beginBossOne({...estadoInicial(10), coins: 237, relics: 4, maxHp: 3, hp: 2});
+const caveTenCleared = () => ({ ...estadoInicial(10), inLobby:true, lobbyReason:'exit', outcomeCave:10, nextCaveAvailable:11 });
+const starting = () => beginBossOne({...caveTenCleared(), coins: 237, relics: 4, maxHp: 3, hp: 2});
 const start = (checkpoint = starting()) => startBossOneBattle(createBossOneBattle(checkpoint));
 const tick = advanceBossOneBattle;
 
 test('apenas a saída da décima cave leva ao chefe; não é uma nova cave numerada', () => {
   assert.equal(TOTAL_CAVES, 60);
-  assert.ok(entersBossOne({cave:10}, 11));
-  assert.ok(!entersBossOne({cave:9}, 10));
-  assert.ok(!entersBossOne({cave:20}, 21));
-  assert.ok(!entersBossOne({cave:10,tutorialStep:'lobby'}, 11));
-  assert.ok(!entersBossOne({cave:10,bossOneStage:'won'}, 11));
+  const cleared = caveTenCleared();
+  assert.ok(entersBossOne(cleared, 11));
+  assert.ok(!entersBossOne({cave:10}, 11), 'selecionar a cave 10 não abre o chefe');
+  assert.ok(!entersBossOne({...cleared,cave:9}, 10));
+  assert.ok(!entersBossOne({...cleared,cave:20,outcomeCave:20,nextCaveAvailable:21}, 21));
+  assert.ok(!entersBossOne({...cleared,inLobby:false}, 11), 'encontrar a saída sem confirmar não basta');
+  assert.ok(!entersBossOne({...cleared,lobbyReason:'death'}, 11));
+  assert.ok(!entersBossOne({...cleared,outcomeCave:9}, 11));
+  assert.ok(!entersBossOne({...cleared,tutorialStep:'lobby'}, 11));
+  assert.ok(!entersBossOne({...cleared,bossOneStage:'won'}, 11));
+  const exploring = estadoInicial(10);
+  assert.equal(beginBossOne(exploring), exploring);
+  assert.equal(bossOneAllowsBiome(cleared,getBiomeForCave(11)),false);
   const s = starting();
   assert.equal(s.cave, 10);
   assert.equal(s.hp, 3);
@@ -136,9 +146,25 @@ test('checkpoint conserva fase, vida, vitória e derrota, e não bloqueia saves 
 test('arena possui traduções em todos os dez idiomas', () => {
   for(const locale of LOCALES){
     const translate=createTranslator(locale.id);
-    for(const k of ['title','phase','slow','medium','fast','enemyHp','launch','instructions','start','hit','timeout','victory','defeat','advance','enter','unlock','short']){
+    for(const k of ['title','phase','slow','medium','fast','enemyHp','launch','instructions','start','hit','timeout','victory','defeat','advance']){
       const key='bossOne.'+k;
       assert.notEqual(translate(key),key,locale.id);
     }
+  }
+});
+
+
+// A interface só deve revelar o nome/objetivo na arena, não no seletor
+// de biomas nem no lobby de recompensas que precede o encontro.
+test('a escolha de biomas e a confirmação da última cave não revelam o chefe', async () => {
+  const source = await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
+  const selector = source.slice(source.indexOf('{showBiomeSelect && ('));
+  assert.ok(selector.includes("t('biomeSelect.unlockAt'"));
+  assert.doesNotMatch(selector, /t\(['"]bossOne\./);
+  assert.match(source, /enteringBossOne \? t\('pause.continue'\)/);
+  assert.match(source, /\{!enteringBossOne && \(/);
+  for(const locale of LOCALES){
+    const translate=createTranslator(locale.id);
+    assert.notEqual(translate('biomeSelect.unlockAt',{n:10}),'biomeSelect.unlockAt');
   }
 });

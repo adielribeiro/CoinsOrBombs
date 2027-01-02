@@ -2537,6 +2537,8 @@ export default function App() {
       return;
     }
     const baseState = stateRef.current;
+    // Só a confirmação de uma cave concluída pode avançar a campanha.
+    if (!baseState.inLobby || baseState.lobbyReason !== 'exit') return;
     const reward = rewardOptions.find((item) => item.id === selectedRewardId);
     const targetCave = baseState.nextCaveAvailable ?? baseState.cave + 1;
     const progressedState = reward ? reward.apply(baseState) : baseState;
@@ -2731,7 +2733,7 @@ export default function App() {
   const showLobby = entryPhase === ENTRY_PHASE.PLAYING && gameState.inLobby;
   const showBossOne = entryPhase === ENTRY_PHASE.PLAYING && Boolean(gameState.bossOneStage) && !showLobby;
   const showGameHud = entryPhase === ENTRY_PHASE.PLAYING && !showLobby && !showBossOne;
-  const enteringBossOne = showLobby && entersBossOne(gameState, gameState.nextCaveAvailable ?? gameState.cave + 1) && gameState.lobbyReason !== 'death';
+  const enteringBossOne = showLobby && entersBossOne(gameState, gameState.nextCaveAvailable);
 
   useEffect(() => {
     if (!showLobby || lobbyGuideId !== 'reward') return;
@@ -3065,13 +3067,15 @@ export default function App() {
                         <small>{t('hud.cave')}</small>
                       </div>
                     </div>
-                    <div className="hero-inline-item">
-                      <span>⬇️</span>
-                      <div className="hero-inline-copy">
-                        <strong>{isDeathLobby ? `1/${currentBiomeTotal}` : enteringBossOne ? t('bossOne.short') : nextProgress.label}</strong>
-                        <small>{t('lobby.next')}</small>
+                    {!enteringBossOne && (
+                      <div className="hero-inline-item">
+                        <span>⬇️</span>
+                        <div className="hero-inline-copy">
+                          <strong>{isDeathLobby ? `1/${currentBiomeTotal}` : nextProgress.label}</strong>
+                          <small>{t('lobby.next')}</small>
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </>}
                 </div>
               </div>
@@ -3146,7 +3150,7 @@ export default function App() {
                       onClick={continueToNextCave}
                       disabled={lobbyGuide ? lobbyGuideId !== 'finish' || !selectedRewardId : !noRewardsLeft && !selectedRewardId}
                     >
-                      {gameState.tutorialStep ? t('tutorial.finish') : enteringBossOne ? t('bossOne.enter') : t('lobby.nextCave')}
+                      {gameState.tutorialStep ? t('tutorial.finish') : enteringBossOne ? t('pause.continue') : t('lobby.nextCave')}
                     </button>
 
                     <button
@@ -3804,7 +3808,8 @@ export default function App() {
                   if (!unlocked || unlockedByDev) {
                     const caveDeDesbloqueio =
                       getBiomeForCave(biome.unlockCave - 1)?.endCave ?? biome.unlockCave;
-                    description = !bossOneAllowsBiome(gameState, biome) ? t('bossOne.unlock') : t('biomeSelect.unlockAt', { n: caveDeDesbloqueio });
+                    // O texto da seleção é sempre neutro; nunca revela o conteúdo da próxima fase.
+                    description = t('biomeSelect.unlockAt', { n: caveDeDesbloqueio });
                   }
 
                   return (
