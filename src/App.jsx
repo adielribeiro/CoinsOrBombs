@@ -460,6 +460,7 @@ export default function App() {
   const [tutorialSeen, setTutorialSeen] = useState(() => readStorage(TUTORIAL_STORAGE_KEY, { seen: false }).seen === true);
   const tutorialReturnRef = useRef(null);
   const [showSaves, setShowSaves] = useState(false);
+  const savesModalRef = useRef(null);
   const [saveNameDraft, setSaveNameDraft] = useState('');
 
   /**
@@ -470,6 +471,15 @@ export default function App() {
    * e uma terceira camada por cima da lista esconderia a lista.
    */
   const [saveEdit, setSaveEdit] = useState(null);
+  // A confirmação expande o cartão dentro da lista rolável. O foco vai para
+  // Voltar (a ação segura), sem empurrar o formulário de criação por cima dela.
+  useEffect(() => {
+    if (!showSaves || saveEdit?.tipo !== 'apagar') return;
+    const confirm = savesModalRef.current?.querySelector('.saves-confirm');
+    confirm?.querySelector('button')?.focus({ preventScroll: true });
+    confirm?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [showSaves, saveEdit?.tipo, saveEdit?.id]);
+
   const [settings, setSettings] = useState(() => readSettings());
   const [hudHeight, setHudHeight] = useState(0);
   const [showLanguage, setShowLanguage] = useState(false);
@@ -1265,6 +1275,7 @@ export default function App() {
       return;
     }
     setSaves(currentSaves);
+    setSaveEdit(null);
     setShowSaves(true);
     setShowSettings(false);
     setShowInfoModal(false);
@@ -1273,6 +1284,7 @@ export default function App() {
   };
 
   const fecharListaDeJogos = () => {
+    setSaveEdit(null);
     setShowSaves(false);
     setSaveNameDraft('');
   };
@@ -2736,18 +2748,14 @@ export default function App() {
   const enteringBossOne = showLobby && entersBossOne(gameState, gameState.nextCaveAvailable);
 
   useEffect(() => {
-    if (!showLobby || lobbyGuideId !== 'reward') return;
+    if (!showLobby || !lobbyGuideId || showUtilityShopModal) return;
     const modal = lobbyModalRef.current;
-    const section = modal?.querySelector('.lobby-section-card');
-    const footer = modal?.querySelector('.lobby-bottom-actions');
-    if (!section || !footer) return;
-    // Em paisagem baixa, não deixe a escolha escondida atrás do rodapé fixo.
-    const box = modal.getBoundingClientRect();
-    const target = section.getBoundingClientRect();
-    if (target.bottom > box.bottom - footer.offsetHeight) {
-      modal.scrollTop = Math.max(0, modal.scrollTop + target.top - box.top);
-    }
-  }, [showLobby, lobbyGuideId]);
+    const section = modal?.querySelector(lobbyGuideId === 'reward' ? '.lobby-section-card' : '.lobby-bottom-actions');
+    if (!section) return;
+    // A área de conteúdo tem o seu próprio scroll e não invade o rodapé.
+    // Em telas muito baixas, o modal inteiro rola sem sobrepor seções.
+    section.scrollIntoView({ block: lobbyGuideId === 'reward' ? 'start' : 'nearest', inline: 'nearest' });
+  }, [showLobby, lobbyGuideId, showUtilityShopModal]);
 
   /**
    * O que a lore está mostrando agora.
@@ -3017,6 +3025,7 @@ export default function App() {
         {showLobby && (
           <div className="lobby-overlay" data-tela="lobby">
             <div className="lobby-modal lobby-modal-modern" ref={lobbyModalRef}>
+              <div className="menu-modal-body lobby-modal-body">
               <div className={`result-hero ${isDeathLobby ? 'death' : 'win'}`}>
                 <h1>
                   {lobbyGuide ? t(lobbyGuideId === 'finish' ? 'tutorial.completeTitle' : 'tutorial.title') : isDeathLobby
@@ -3136,7 +3145,11 @@ export default function App() {
                       </div>
                     )}
                   </div>
+                </>
+              )}
+              </div>
 
+              {!isDeathLobby && (
                   <div className={`lobby-bottom-actions ${lobbyGuide ? "tutorial-lobby-actions" : ""}`}>
                     {lobbyGuide && lobbyGuideId !== 'reward' && !showUtilityShopModal && (
                       <div className={`tutorial-footer-guide ${lobbyGuideId === 'finish' ? 'guide-first' : 'guide-shop'}`}>
@@ -3170,7 +3183,6 @@ export default function App() {
                       {gameState.tutorialStep ? t('tutorial.skip') : t('common.info')}
                     </button>
                   </div>
-                </>
               )}
 
               {isDeathLobby && (
@@ -3324,7 +3336,7 @@ export default function App() {
             <div className="menu-settings-modal language-modal" data-tela="idioma" ref={languageModalRef} onClick={(event) => event.stopPropagation()}>
               <h2>{t('language.title')}</h2>
 
-              <div className="language-list" role="radiogroup" aria-label={t('language.title')}>
+              <div className="menu-modal-body language-list" role="radiogroup" aria-label={t('language.title')}>
                 {LOCALES.map((locale) => {
                   const ativo = locale.id === settings.language;
 
@@ -3430,7 +3442,7 @@ export default function App() {
         {showSaves && (
           <div className="menu-settings-backdrop saves-backdrop" onClick={fecharListaDeJogos}>
             <div
-              className="menu-settings-modal saves-modal" data-tela="jogos"
+              className="menu-settings-modal saves-modal" data-tela="jogos" ref={savesModalRef}
               onClick={(event) => event.stopPropagation()}
               role="dialog"
               aria-modal="true"
@@ -3440,9 +3452,12 @@ export default function App() {
                 <div>
                   <h2>{t('saves.title')}</h2>
                 </div>
+                <button className="ghost-btn compact" type="button" onClick={fecharListaDeJogos}>
+                  {t('common.close')}
+                </button>
               </div>
 
-              <div className="saves-list" aria-label={t('saves.ariaList')}>
+              <div className="menu-modal-body saves-list" aria-label={t('saves.ariaList')}>
                 {saves.length === 0 ? (
                   <div className="saves-empty">
                     <p className="saves-empty-title">{t('saves.empty')}</p>
@@ -3539,6 +3554,28 @@ export default function App() {
                               <p className="saves-warn">{t('saves.nameTaken')}</p>
                             )}
                           </form>
+                        ) : apagando ? (
+                          <div className="saves-confirm" role="alertdialog" aria-label={t('saves.deleteTitle')}>
+                            <p>{t('saves.deleteConfirm', { name: jogo.name })}</p>
+
+                            <div className="saves-card-actions">
+                              <button
+                                className="ghost-btn"
+                                type="button"
+                                onClick={() => setSaveEdit(null)}
+                              >
+                                {t('common.back')}
+                              </button>
+
+                              <button
+                                className="ghost-btn is-danger"
+                                type="button"
+                                onClick={() => apagarJogoSalvo(jogo.id)}
+                              >
+                                {t('saves.delete')}
+                              </button>
+                            </div>
+                          </div>
                         ) : (
                           <div className="saves-card-actions">
                             <button
@@ -3580,30 +3617,6 @@ export default function App() {
                             </button>
                           </div>
                         )}
-
-                        {apagando && (
-                          <div className="saves-confirm" role="alertdialog" aria-label={t('saves.deleteTitle')}>
-                            <p>{t('saves.deleteConfirm', { name: jogo.name })}</p>
-
-                            <div className="saves-card-actions">
-                              <button
-                                className="ghost-btn"
-                                type="button"
-                                onClick={() => setSaveEdit(null)}
-                              >
-                                {t('common.back')}
-                              </button>
-
-                              <button
-                                className="ghost-btn is-danger"
-                                type="button"
-                                onClick={() => apagarJogoSalvo(jogo.id)}
-                              >
-                                {t('saves.delete')}
-                              </button>
-                            </div>
-                          </div>
-                        )}
                       </article>
                     );
                   })
@@ -3630,13 +3643,13 @@ export default function App() {
                   onChange={(event) => setSaveNameDraft(event.target.value)}
                 />
 
-                {nomeDeJogoRepetido(saves, saveNameDraft) && (
-                  <p className="saves-warn">{t('saves.nameTaken')}</p>
-                )}
-
                 <button className="menu-primary-btn" type="submit">
                   {t('saves.create')}
                 </button>
+
+                {nomeDeJogoRepetido(saves, saveNameDraft) && (
+                  <p className="saves-warn">{t('saves.nameTaken')}</p>
+                )}
               </form>
             </div>
           </div>
@@ -3779,6 +3792,7 @@ export default function App() {
                 </span>
               </div>
 
+              <div className="menu-modal-body">
               <div className="biome-select-grid">
                 {BIOMES.map((biome) => {
                   const unlocked = unlockedBiomeIds.has(biome.id);
@@ -3874,6 +3888,8 @@ export default function App() {
                 );
               })()}
 
+              </div>
+
               <div className="biome-select-actions">
                 <button className="menu-primary-btn compact" type="button" onClick={confirmBiomeSelection}>
                   {settings.developerMode && selectedCave
@@ -3900,6 +3916,7 @@ export default function App() {
             <div className="menu-settings-modal info-modal" data-tela="informacoes" onClick={(event) => event.stopPropagation()}>
               <h2>{t('info.title')}</h2>
 
+              <div className="menu-modal-body">
               <section className="menu-info-card">
                 <div className="menu-info-head">
                   <h2>{t('info.biomesUnlocked')}</h2>
@@ -3970,8 +3987,9 @@ export default function App() {
                 </div>
               </section>
 
-              {/* Fica preso no fim do scroll: este modal rola ~1000px e o
-                  botão_someava abaixo da dobra. */}
+              </div>
+
+              {/* O rodapé ocupa a própria área, fora do conteúdo rolável. */}
               <div className="modal-actions">
                 <button className="menu-primary-btn compact" type="button" onClick={() => setShowInfoModal(false)}>
                   {t('common.close')}

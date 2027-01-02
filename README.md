@@ -4,7 +4,7 @@
 
 **Minere moedas. Desvie das bombas. Encontre a saída.**
 
-Versão **0.5.3** · ArchangelSoft
+Versão **0.5.4** · ArchangelSoft
 
 Jogo isométrico de mineração e risco — cada rocha esconde uma moeda, uma
 relíquia, uma bomba ou a saída da caverna.

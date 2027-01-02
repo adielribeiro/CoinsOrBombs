@@ -3,6 +3,13 @@
 Formato basado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 Este projeto segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.5.4] — 2027-01-02
+
+### Corrigido
+- Jogos salvos: lista rolável independente do formulário de criação, confirmação de exclusão sem sobreposição, botões que se adaptam à largura e fechamento explícito.
+- Configurações, idioma, informações, biomas e lobby: áreas de conteúdo e ações separadas, com rolagem em telas muito baixas.
+- Espaçamento de menus, quebra de linha de textos longos e ajuste ao teclado virtual em navegadores compatíveis.
+
 ## [0.5.3] — 2027-01-02
 
 ### Alterado

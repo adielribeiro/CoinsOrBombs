@@ -9,6 +9,7 @@ export default function SettingsPanel({ t, settings, setSettings, setShowSetting
             <div className="menu-settings-modal" data-tela="configuracoes" onClick={(event) => event.stopPropagation()}>
               <h2>{t('settings.title')}</h2>
 
+              <div className="menu-modal-body">
               <label className="settings-toggle">
                 <input
                   type="checkbox"
@@ -145,6 +146,8 @@ export default function SettingsPanel({ t, settings, setSettings, setShowSetting
                   das três: um número que muda sozinho, numa tela de preferências,
                   parece algo que a pessoa pode mexer. Ele já aparece no HUD e na
                   tela de jogos, onde ele é fato e não promessa. */}
+              </div>
+
               <div className="settings-actions">
                 <button className="menu-primary-btn compact" type="button" onClick={() => setShowSettings(false)}>
                   {t('common.close')}
