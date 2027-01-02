@@ -6,7 +6,9 @@ import {
 import './BossOneArena.css';
 
 const columns = Array.from({ length: BOSS_ONE_COLUMNS }, (_, index) => index);
-const asset = name => 'assets/' + name;
+// Absolute URLs prevent CSS custom properties from resolving relative to the
+// compiled stylesheet (which already lives under assets/ on GitHub Pages).
+const asset = name => new URL('assets/' + name, document.baseURI).href;
 
 function StoneGuardian({ position, damaged, defeated }) {
   return <div className={`boss-one-guardian ${damaged ? 'is-hit' : ''} ${defeated ? 'is-defeated' : ''}`}
@@ -94,7 +96,9 @@ export default function BossOneArena({ t, checkpoint, paused, onCheckpoint, onWi
       style={{ '--boss-backdrop': `url("${asset('cave_bg_sunstone.png')}")`, '--boss-rocks': `url("${asset('rocks_sunstone.png')}")` }}
       aria-label={t('bossOne.title')}>
       <header className="boss-one-hud">
-        <div className="boss-one-title"><small>{t('biome.sunstone.name')}</small><h1>{t('bossOne.title')}</h1></div>
+        <div className="boss-one-title"><small>{t('biome.sunstone.name')}</small><h1>{t('bossOne.title')}</h1>
+          <strong className="boss-one-player-hp">❤️ {t('hud.hp')} <b data-boss-player-hp>{battle.playerHp}/{checkpoint.maxHp}</b></strong>
+        </div>
         <div className="boss-one-timer" data-urgent={time <= 5 && active}>
           <small>{t('bossOne.phase', { n: phase })} · {t(phaseConfig.speedKey)}</small>
           <strong data-boss-timer>{time}<span>s</span></strong>
@@ -105,7 +109,7 @@ export default function BossOneArena({ t, checkpoint, paused, onCheckpoint, onWi
           <div className="boss-one-hearts" role="img" aria-label={`${battle.bossHp}/3`}>
             {Array.from({ length: 3 }, (_, n) => <span key={n} className={n < battle.bossHp ? 'filled' : ''}>◆</span>)}
           </div>
-          <strong className="boss-one-player-hp">{t('hud.hp')} <b data-boss-player-hp>{battle.playerHp}/{checkpoint.maxHp}</b></strong>
+          <strong className="boss-one-player-hp">{battle.bossHp}/3</strong>
         </div>
       </header>
       <div className="boss-one-content">
