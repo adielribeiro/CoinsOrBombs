@@ -1,6 +1,24 @@
 /** English. */
 export default {
   // Tutorial
+  // Boss · Mina Solar
+  "bossOne.title": "Solar Guardian",
+  "bossOne.short": "Boss 1",
+  "bossOne.phase": "Phase {n}/3",
+  "bossOne.slow": "Slow",
+  "bossOne.medium": "Medium",
+  "bossOne.fast": "Fast",
+  "bossOne.enemyHp": "BOSS HEALTH",
+  "bossOne.launch": "Strike launcher in lane {n}",
+  "bossOne.instructions": "Strike the buttons to launch bombs at the guardian. Land 3 hits; when time runs out, you lose 1 HP.",
+  "bossOne.start": "Start fight",
+  "bossOne.hit": "Direct hit!",
+  "bossOne.timeout": "Time ran out! −1 HP",
+  "bossOne.victory": "Guardian defeated! The next biome is unlocked.",
+  "bossOne.defeat": "You ran out of health. Return to the first cave of the Solar Mine.",
+  "bossOne.advance": "Advance to the Ice Grotto",
+  "bossOne.enter": "Fight boss",
+  "bossOne.unlock": "Defeat the Solar Guardian",
   "tutorial.title": "Tutorial",
   "tutorial.training": "Training",
   "tutorial.skip": "Skip tutorial",

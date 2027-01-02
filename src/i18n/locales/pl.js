@@ -12,6 +12,24 @@
  */
 export default {
   // Tutorial
+  // Boss · Mina Solar
+  "bossOne.title": "Słoneczny Strażnik",
+  "bossOne.short": "Boss 1",
+  "bossOne.phase": "Faza {n}/3",
+  "bossOne.slow": "Wolno",
+  "bossOne.medium": "Średnio",
+  "bossOne.fast": "Szybko",
+  "bossOne.enemyHp": "ŻYCIE BOSSA",
+  "bossOne.launch": "Uderz wyrzutnię na pozycji {n}",
+  "bossOne.instructions": "Uderzaj w przyciski, by rzucać bomby w strażnika. Traf 3 razy; po upływie czasu tracisz 1 HP.",
+  "bossOne.start": "Rozpocznij walkę",
+  "bossOne.hit": "Trafienie!",
+  "bossOne.timeout": "Czas minął! −1 HP",
+  "bossOne.victory": "Strażnik pokonany! Następny biom odblokowany.",
+  "bossOne.defeat": "Straciłeś całe życie. Wróć do pierwszej jaskini Słonecznej Kopalni.",
+  "bossOne.advance": "Przejdź do Lodowej Groty",
+  "bossOne.enter": "Walcz z bossem",
+  "bossOne.unlock": "Pokonaj Słonecznego Strażnika",
   "tutorial.title": "Samouczek",
   "tutorial.training": "Trening",
   "tutorial.skip": "Pomiń samouczek",

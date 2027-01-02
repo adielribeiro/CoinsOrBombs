@@ -1,6 +1,24 @@
 /** Français. */
 export default {
   // Tutorial
+  // Boss · Mina Solar
+  "bossOne.title": "Gardien solaire",
+  "bossOne.short": "Boss 1",
+  "bossOne.phase": "Phase {n}/3",
+  "bossOne.slow": "Lent",
+  "bossOne.medium": "Moyen",
+  "bossOne.fast": "Rapide",
+  "bossOne.enemyHp": "VIE DU BOSS",
+  "bossOne.launch": "Frapper le lanceur de la position {n}",
+  "bossOne.instructions": "Frappe les boutons pour lancer des bombes vers le gardien. Touche-le 3 fois ; si le temps expire, tu perds 1 PV.",
+  "bossOne.start": "Lancer le combat",
+  "bossOne.hit": "Touché !",
+  "bossOne.timeout": "Temps écoulé ! −1 PV",
+  "bossOne.victory": "Gardien vaincu ! Le biome suivant est débloqué.",
+  "bossOne.defeat": "Tu as perdu toute ta vie. Retourne à la première grotte de la Mine solaire.",
+  "bossOne.advance": "Avancer vers la Grotte de glace",
+  "bossOne.enter": "Affronter le boss",
+  "bossOne.unlock": "Vaincre le Gardien solaire",
   "tutorial.title": "Tutoriel",
   "tutorial.training": "Entraînement",
   "tutorial.skip": "Passer le tutoriel",

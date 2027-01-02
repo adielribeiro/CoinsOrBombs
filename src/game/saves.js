@@ -31,6 +31,7 @@
  * Cada slot carrega o seu `bestCave`, e a trava lê o `gameState` do slot ativo. Um
  * jogo novo começa na Mina Solar, mesmo que outro slot já tenha chegado ao gelo.
  */
+import { bossOneDefaults, normalizeBossOneCheckpoint } from './bossOne.js';
 import { NIVEL_MAXIMO, UPGRADE_IDS, UPGRADE_POR_CAMPO, UPGRADES } from './melhorias.js';
 import {
   IMPROVEMENT_FIELDS,
@@ -96,6 +97,7 @@ export const PERSISTENTE = [
   'biomeId',
   'biomeName',
   'bestCave',
+  'bossOneStage', 'bossOneHealth', 'bossOneDefeated',
   'collection',
   'stats',
   'lastRelicFound',
@@ -231,6 +233,7 @@ export function estadoInicial(cave = 1) {
     biomeId: biome.id,
     biomeName: biome.name,
     bestCave: cave,
+    ...bossOneDefaults(),
     collection: createCollectionState(),
     stats: createStatsState(),
     lastRelicFound: null,
@@ -321,6 +324,7 @@ export function hidratarEstado(bruto, caveInicial = 1) {
   return {
     ...base,
     ...bruto,
+    ...normalizeBossOneCheckpoint({ ...bruto, cave }),
     cave,
     // Uma collection, stats ou utilities pela metade quebraria a tela: o jogo
     // lê as chaves direto, e uma relíquia faltando vira `undefined` no HUD.

@@ -3,6 +3,14 @@
 Formato basado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 Este projeto segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.5.0] — 2027-01-02
+
+### Adicionado
+- Guardião Solar após a cave 10: arena de nove posições, botões B, bombas C, impacto C1 e inimigo em B1.
+- Três fases de 20, 15 e 10 segundos com velocidade progressiva, bombas lançadas pela picareta e dano por tempo esgotado.
+- Derrota reinicia a Mina Solar preservando as moedas; vitória desbloqueia a Gruta de Gelo.
+- Checkpoint de chefe por save, com vidas e fase preservadas (o cronômetro da fase reinicia ao carregar).
+
 ## [0.4.4] — 2026-12-31
 
 ### Adicionado

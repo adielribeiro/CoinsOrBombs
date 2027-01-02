@@ -1,3 +1,5 @@
+import BossOneArena from './ui/BossOneArena.jsx';
+import { bossOneDefaults, entersBossOne, beginBossOne, completeBossOne, bossOneAllowsBiome } from './game/bossOne.js';
 import SettingsPanel from './ui/SettingsPanel.jsx';
 import GameHud from "./ui/GameHud.jsx";
 import { TUTORIAL_STORAGE_KEY, createTutorialState, shouldOfferTutorial, tutorialLobbyStep, tutorialLobbyAllows, advanceTutorialLobby, beginTutorialShop } from './game/tutorial.js';
@@ -123,6 +125,7 @@ function usarPainelOriginal(event) {
 const firstBiome = getBiomeForCave(1);
 
 const initialState = {
+  ...bossOneDefaults(),
   tutorialStep: null,
   tutorialLobbyStep: null,
   screen: 'cave',
@@ -324,8 +327,8 @@ function getBiomeAccentColor(biomeId) {
   return BIOME_ACCENT_COLORS[biomeId] ?? '#8df0b0';
 }
 
-function isBiomeCompleted(biome, bestCave = 1) {
-  return bestCave >= biome.endCave;
+function isBiomeCompleted(biome, bestCave = 1, bossOneDefeated = false) {
+  return bestCave >= biome.endCave && (biome.id !== 'sunstone' || bossOneDefeated);
 }
 
 function isBiomeStartCave(cave = 1) {
@@ -950,7 +953,7 @@ export default function App() {
 
   useEffect(() => {
     const handleSync = (event) => {
-      if (!event.detail?.state) return;
+      if (!event.detail?.state || stateRef.current.bossOneStage) return;
       setGameState(normalizeProgressState(event.detail.state));
     };
 
@@ -1167,6 +1170,8 @@ export default function App() {
       // comprada.
       ...comPermanentes(baseState),
       bestCave: baseState.bestCave ?? 1,
+      bossOneDefeated: baseState.bossOneDefeated === true,
+      dev: baseState.dev === true,
       lastRelicFound: baseState.lastRelicFound ?? null,
       lastMessage: message
     });
@@ -1174,6 +1179,18 @@ export default function App() {
 
   const finalizeCaveEntry = (nextState, { playIntro = false, pularLore = false } = {}) => {
     syncLocalState(nextState);
+    if (nextState.bossOneStage) {
+      // A arena React tem seu próprio relógio. A cave Phaser fica em lobby
+      // para impedir mineração, geração de mapa ou sincronização sobre a arena.
+      window.dispatchEvent(new CustomEvent('cob-buy-utility', {
+        detail: { state: { ...nextState, inLobby: true }, purchased: [] }
+      }));
+      if (playIntro) { requestGameplayFullscreen(); tryLockLandscape(); }
+      setShowSettings(false);
+      setShowInfoModal(false);
+      setEntryPhase(ENTRY_PHASE.PLAYING);
+      return;
+    }
     window.dispatchEvent(
       new CustomEvent('cob-enter-cave', {
         detail: nextState
@@ -1352,7 +1369,7 @@ export default function App() {
     const inicial = dev ? estadoInicialDev(1) : estadoInicial(1);
     const id = criarJogo(null, saveNameDraft, {
       cave: 1,
-      estado: dev ? inicial : { ...inicial, bestCave: herdado.bestCave ?? 1 }
+      estado: dev ? inicial : { ...inicial, bestCave: herdado.bestCave ?? 1, bossOneDefeated: herdado.bossOneDefeated === true }
     });
 
     setActiveSaveId(id);
@@ -1457,6 +1474,7 @@ export default function App() {
     // Fora do modo desenvolvedor não existe seletor de cave, e `selectedCave`
     // poderia carregar um valor de quando o modo estava ligado. A guarda é aqui e
     // não só no botão para que a regra valha para qualquer caminho de entrada.
+    if (!bossOneAllowsBiome(stateRef.current, selectedBiome, settings.developerMode)) return;
     const alvo = settings.developerMode && selectedCave ? selectedCave : selectedBiome.startCave;
 
     if (biomeSelectContext === 'menu') {
@@ -1929,7 +1947,8 @@ export default function App() {
   controleRef.current = {
     opening: entryPhase === ENTRY_PHASE.LOGO,
     skipIntro: finishIntro,
-    gameplay: entryPhase === ENTRY_PHASE.PLAYING && !gameState.inLobby && !showRotateLock,
+    gameplay: entryPhase === ENTRY_PHASE.PLAYING && !gameState.inLobby && !showRotateLock && !gameState.bossOneStage,
+    bossVisivel: entryPhase === ENTRY_PHASE.PLAYING && Boolean(gameState.bossOneStage) && !showRotateLock,
     telas: telasAbertas,
     fechar: fecharTelaPeloNome,
     podePausar: pauseAvailable,
@@ -2208,7 +2227,8 @@ export default function App() {
       const raizTela = nomeDaTela ? document.querySelector(`[data-tela="${nomeDaTela}"]`) : null;
       const raizMenu = !raizTela && atual.menuVisivel ? document.querySelector('[data-tela="menu"]') : null;
       const raizLobby = !raizTela && !raizMenu && atual.lobbyVisivel ? document.querySelector('[data-tela="lobby"]') : null;
-      const raizNavegacao = raizTela ?? raizMenu ?? raizLobby;
+      const raizBoss = !raizTela && atual.bossVisivel ? document.querySelector('[data-tela="boss-one"]') : null;
+      const raizNavegacao = raizTela ?? raizMenu ?? raizLobby ?? raizBoss;
       const superficie = raizNavegacao ? raizNavegacao.getAttribute('data-tela') : null;
 
       if (superficie !== telaDoPonteiroAnterior) {
@@ -2359,7 +2379,9 @@ export default function App() {
         // seta antes dos ramos, porque é uma regra do jogo inteiro e não do menu.
         const analogoMoveu = ponteiroAndou;
 
-        if (nomeDaTela === 'jogos' && estado.bordas.pular) {
+        if (superficie === 'boss-one' && (estado.bordas.pausa || estado.bordas.voltar)) {
+          setShowPause(true);
+        } else if (nomeDaTela === 'jogos' && estado.bordas.pular) {
           const input = raizTela.querySelector('.saves-rename input, #cob-save-name');
           if (input) { ponteiroSobre(input); pad.keyboard(input); }
         } else if (nomeDaTela === 'pausa' && estado.bordas.pausa) {
@@ -2528,6 +2550,17 @@ export default function App() {
       ? fixarMelhoriaEscolhida(progressedState, reward.campos)
       : progressedState;
 
+    if (entersBossOne(baseState, targetCave)) {
+      setSelectedRewardId(null);
+      setShowUtilityShopModal(false);
+      setShowExitDecision(false);
+      setRewardRefreshCost(10);
+      setRewardOptions([]);
+      setRewardIsFixed(false);
+      finalizeCaveEntry(beginBossOne(comPiso), { pularLore: true });
+      return;
+    }
+
     const nextState = normalizeProgressState({
       ...comPiso,
       screen: 'cave',
@@ -2563,6 +2596,22 @@ export default function App() {
     setRewardOptions([]);
     setRewardIsFixed(false);
     finalizeCaveEntry(nextState);
+  };
+
+  const updateBossOne = (result) => {
+    const base = stateRef.current;
+    if (base.bossOneStage !== 'fight') return;
+    syncLocalState(normalizeProgressState({
+      ...base, ...result,
+      bossOneDefeated: base.bossOneDefeated || result.bossOneStage === 'won'
+    }));
+  };
+
+  const advanceAfterBossOne = () => {
+    const base = stateRef.current;
+    const next = completeBossOne(base);
+    if (next === base) return;
+    finalizeCaveEntry(next);
   };
 
   const buildResetState = (targetCave = null, customMessage = null) => {
@@ -2616,6 +2665,8 @@ export default function App() {
       // fazia Math.max(bestCave, cave) também ao morrer, o que destravava
       // o próximo bioma sem nunca ter concluído nenhuma cave dele.
       bestCave: baseState.bestCave ?? 1,
+      bossOneDefeated: baseState.bossOneDefeated === true,
+      dev: baseState.dev === true,
       lastRelicFound: baseState.lastRelicFound ?? null,
       lastMessage: message
     });
@@ -2678,7 +2729,9 @@ export default function App() {
   };
 
   const showLobby = entryPhase === ENTRY_PHASE.PLAYING && gameState.inLobby;
-  const showGameHud = entryPhase === ENTRY_PHASE.PLAYING && !showLobby;
+  const showBossOne = entryPhase === ENTRY_PHASE.PLAYING && Boolean(gameState.bossOneStage) && !showLobby;
+  const showGameHud = entryPhase === ENTRY_PHASE.PLAYING && !showLobby && !showBossOne;
+  const enteringBossOne = showLobby && entersBossOne(gameState, gameState.nextCaveAvailable ?? gameState.cave + 1) && gameState.lobbyReason !== 'death';
 
   useEffect(() => {
     if (!showLobby || lobbyGuideId !== 'reward') return;
@@ -2729,7 +2782,8 @@ export default function App() {
     !isStandaloneDisplay() && !isFullscreenActive();
 
   const currentObjectives = getObjectiveProgressList(gameState);
-  const unlockedBiomes = getUnlockedBiomes(gameState.bestCave ?? 1, settings.developerMode);
+  const unlockedBiomes = getUnlockedBiomes(gameState.bestCave ?? 1, settings.developerMode)
+    .filter(biome => bossOneAllowsBiome(gameState, biome, settings.developerMode));
   const unlockedBiomeIds = new Set(unlockedBiomes.map((biome) => biome.id));
   const relicEntries = Object.values(RELIC_CATALOG);
   const totalRelics = getTotalRelics(gameState.collection);
@@ -2830,6 +2884,10 @@ export default function App() {
           data-visivel="0"
         />
 
+        {showBossOne && <BossOneArena t={t} checkpoint={gameState}
+          paused={pauseOpen || showRotateLock} onCheckpoint={updateBossOne}
+          onWin={advanceAfterBossOne} onLose={retryRun} />}
+
         {showGameHud && <GameHud t={t} hudRef={hudRef} activeProgress={activeProgress}
           activeBiome={activeBiome} pulsingPill={pulsingPill} gameState={gameState}
           saldoReliquias={saldoReliquias} utilityCatalog={utilityCatalog}
@@ -2915,7 +2973,7 @@ export default function App() {
           cairia no agrupamento em vez de no canvas. Com o `none` no agrupamento e
           `auto` nos botões, só os botões themselves interceptam o toque.
         */}
-        {(pauseAvailable || (showGameHud && fullscreenAvailable)) && (
+        {(pauseAvailable || ((showGameHud || showBossOne) && fullscreenAvailable)) && (
           <div className="hud-corner-actions">
             {pauseAvailable && (
               <button
@@ -2939,7 +2997,7 @@ export default function App() {
               </button>
             )}
 
-            {showGameHud && fullscreenAvailable && (
+            {(showGameHud || showBossOne) && fullscreenAvailable && (
               <button
                 type="button"
                 className={`corner-action ${isFullscreen ? 'active' : ''}`}
@@ -3010,7 +3068,7 @@ export default function App() {
                     <div className="hero-inline-item">
                       <span>⬇️</span>
                       <div className="hero-inline-copy">
-                        <strong>{isDeathLobby ? `1/${currentBiomeTotal}` : nextProgress.label}</strong>
+                        <strong>{isDeathLobby ? `1/${currentBiomeTotal}` : enteringBossOne ? t('bossOne.short') : nextProgress.label}</strong>
                         <small>{t('lobby.next')}</small>
                       </div>
                     </div>
@@ -3088,7 +3146,7 @@ export default function App() {
                       onClick={continueToNextCave}
                       disabled={lobbyGuide ? lobbyGuideId !== 'finish' || !selectedRewardId : !noRewardsLeft && !selectedRewardId}
                     >
-                      {gameState.tutorialStep ? t('tutorial.finish') : t('lobby.nextCave')}
+                      {gameState.tutorialStep ? t('tutorial.finish') : enteringBossOne ? t('bossOne.enter') : t('lobby.nextCave')}
                     </button>
 
                     <button
@@ -3162,7 +3220,7 @@ export default function App() {
               <span className="pause-kicker">{t('pause.kicker')}</span>
 
               <h2 className="pause-title">
-                {gameState.tutorialStep ? t('tutorial.title') : t('pause.title', { biome: t(activeBiome.nameKey), cave: activeProgress.label })}
+                {showBossOne ? t('bossOne.title') : gameState.tutorialStep ? t('tutorial.title') : t('pause.title', { biome: t(activeBiome.nameKey), cave: activeProgress.label })}
               </h2>
 
               <div className="pause-actions">
@@ -3720,13 +3778,13 @@ export default function App() {
               <div className="biome-select-grid">
                 {BIOMES.map((biome) => {
                   const unlocked = unlockedBiomeIds.has(biome.id);
-                  const completed = isBiomeCompleted(biome, gameState.bestCave ?? 1);
+                  const completed = isBiomeCompleted(biome, gameState.bestCave ?? 1, gameState.bossOneDefeated);
                   const selected = selectedBiomeId === biome.id;
                   const selectable = biomeSelectContext === 'menu' ? unlocked : pendingBiome?.id === biome.id;
                   // No modo desenvolvedor um bioma pode estar liberado sem ter
                   // sido concluído de verdade. O rótulo precisa dizer isso,
                   // senão a tela mente sobre o estado da progressão.
-                  const unlockedByDev = settings.developerMode && !isBiomeCompleted(biome, gameState.bestCave ?? 1)
+                  const unlockedByDev = settings.developerMode && !isBiomeCompleted(biome, gameState.bestCave ?? 1, gameState.bossOneDefeated)
                     && (gameState.bestCave ?? 1) < biome.unlockCave;
                   const statusLabel = !unlocked
                     ? t('biomeSelect.status.locked')
@@ -3746,7 +3804,7 @@ export default function App() {
                   if (!unlocked || unlockedByDev) {
                     const caveDeDesbloqueio =
                       getBiomeForCave(biome.unlockCave - 1)?.endCave ?? biome.unlockCave;
-                    description = t('biomeSelect.unlockAt', { n: caveDeDesbloqueio });
+                    description = !bossOneAllowsBiome(gameState, biome) ? t('bossOne.unlock') : t('biomeSelect.unlockAt', { n: caveDeDesbloqueio });
                   }
 
                   return (

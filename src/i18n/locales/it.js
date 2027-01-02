@@ -1,6 +1,24 @@
 /** Italiano. */
 export default {
   // Tutorial
+  // Boss · Mina Solar
+  "bossOne.title": "Guardiano solare",
+  "bossOne.short": "Boss 1",
+  "bossOne.phase": "Fase {n}/3",
+  "bossOne.slow": "Lento",
+  "bossOne.medium": "Medio",
+  "bossOne.fast": "Veloce",
+  "bossOne.enemyHp": "VITA DEL BOSS",
+  "bossOne.launch": "Colpisci il lanciatore nella posizione {n}",
+  "bossOne.instructions": "Colpisci i pulsanti per lanciare bombe al guardiano. Colpiscilo 3 volte; allo scadere del tempo perdi 1 HP.",
+  "bossOne.start": "Inizia il combattimento",
+  "bossOne.hit": "Colpito!",
+  "bossOne.timeout": "Tempo scaduto! −1 HP",
+  "bossOne.victory": "Guardiano sconfitto! Il prossimo bioma è sbloccato.",
+  "bossOne.defeat": "Hai esaurito la vita. Torna alla prima grotta della Miniera solare.",
+  "bossOne.advance": "Avanza alla Grotta di ghiaccio",
+  "bossOne.enter": "Affronta il boss",
+  "bossOne.unlock": "Sconfiggi il Guardiano solare",
   "tutorial.title": "Tutorial",
   "tutorial.training": "Addestramento",
   "tutorial.skip": "Salta tutorial",

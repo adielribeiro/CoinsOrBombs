@@ -10,6 +10,24 @@
  */
 export default {
   // Tutorial
+  // Boss · Mina Solar
+  "bossOne.title": "太阳守卫",
+  "bossOne.short": "首领1",
+  "bossOne.phase": "阶段 {n}/3",
+  "bossOne.slow": "慢速",
+  "bossOne.medium": "中速",
+  "bossOne.fast": "快速",
+  "bossOne.enemyHp": "首领生命",
+  "bossOne.launch": "敲击第{n}位发射按钮",
+  "bossOne.instructions": "敲击按钮向守卫发射炸弹。命中3次即可获胜；时间耗尽时失去1点HP。",
+  "bossOne.start": "开始战斗",
+  "bossOne.hit": "命中！",
+  "bossOne.timeout": "时间耗尽！ −1 HP",
+  "bossOne.victory": "守卫已击败！下一个生物群系已解锁。",
+  "bossOne.defeat": "生命耗尽。返回太阳矿井的第一个洞穴。",
+  "bossOne.advance": "前往冰洞",
+  "bossOne.enter": "挑战首领",
+  "bossOne.unlock": "击败太阳守卫",
   "tutorial.title": "教程",
   "tutorial.training": "训练",
   "tutorial.skip": "跳过教程",

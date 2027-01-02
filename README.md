@@ -4,7 +4,7 @@
 
 **Minere moedas. Desvie das bombas. Encontre a saída.**
 
-Versão **0.4.4** · ArchangelSoft
+Versão **0.5.0** · ArchangelSoft
 
 Jogo isométrico de mineração e risco — cada rocha esconde uma moeda, uma
 relíquia, uma bomba ou a saída da caverna.
@@ -71,6 +71,19 @@ no menu principal para repetir o treino a qualquer momento.
 
 O tutorial não conta como uma das 60 caves: nenhum recurso, melhoria ou
 estatística nele obtido entra na campanha. Saves existentes não são alterados.
+
+## Chefe da Mina Solar
+
+Após concluir a cave 10 e escolher a melhoria, o Guardião Solar enfrenta o
+jogador em uma arena de nove posições. Aperte o botão da picareta (linha B)
+ou as teclas 1–9 para lançar sua bomba (linha C) ao ponto de impacto C1, quando
+o chefe na linha B1 estiver prestes a cruzar a coluna correspondente.
+Cada bomba pode ser usada uma vez por rodada; um acerto recarrega todas e
+reduz o tempo da próxima fase: 20, 15 e 10 s. Um cronômetro esgotado detona as
+bombas e retira 1 HP; a mesma fase reinicia. Derrotado, o jogador volta à cave
+1 mantendo moedas e permanentes. Vencendo, avança à Gruta de Gelo. O save mantém
+as vidas e a fase do chefe; ao recarregar, começa uma nova tentativa da fase.
+O modo desenvolvedor pode testar a cave 10 diretamente.
 
 ## Como jogar
 
